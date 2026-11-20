@@ -1,0 +1,7 @@
+[
+ {
+  "filename": "package.json",
+  "status": "modified",
+  "patch": "@@ -1 +1 @@\n+x"
+ }
+]

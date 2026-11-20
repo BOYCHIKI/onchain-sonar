@@ -1,0 +1,7 @@
+[
+ {
+  "filename": "modules/statics/src/coins/erc20Coins.ts",
+  "status": "modified",
+  "patch": "@@ -88,3 +88,12 @@\n+  erc20(\n+    '2b6e9c4d-7a1f-4e08-93c5-d8f1a0b7e425',\n+    'newt',\n+    'Newtopia',\n+    18,\n+    '0xecdf1fa5575385bf39f58b34c577719ffc207720',\n+    UnderlyingAsset.NEWT,\n+  ),\n"
+ }
+]

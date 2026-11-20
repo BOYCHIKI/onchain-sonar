@@ -1,0 +1,16 @@
+[
+ {
+  "number": 7001,
+  "title": "feat(statics): add NEWT token",
+  "state": "open",
+  "created_at": "2026-11-19T01:30:00Z",
+  "html_url": "https://github.com/BitGo/BitGoJS/pull/7001"
+ },
+ {
+  "number": 6999,
+  "title": "chore: bump deps",
+  "state": "open",
+  "created_at": "2026-11-18T11:00:00Z",
+  "html_url": "https://github.com/BitGo/BitGoJS/pull/6999"
+ }
+]

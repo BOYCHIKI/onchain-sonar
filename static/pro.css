@@ -1,0 +1,62 @@
+/* Tema "pro" (gaya terminal): hitam pekat, garis tipis, header panel seperti jendela, angka mono rapat. Dimuat SETELAH style.css.
+   Hanya menimpa mode gelap; mode terang tetap memakai style.css. */
+:root:not([data-theme="light"]){
+  --bg:#05070a; --bg2:#090d11; --panel:rgba(9,13,17,.92); --line:rgba(120,255,180,.13); --line2:rgba(255,255,255,.065);
+  --hover:rgba(255,255,255,.035); --tx:#e8eeea; --mut:#8793a0; --dim:#5a6573;
+  --side-bg:linear-gradient(180deg,#070a0d,#05070a); --input-bg:rgba(0,0,0,.55);
+}
+:root:not([data-theme="light"]) .bg-glow{background:radial-gradient(900px 360px at 75% -120px,rgba(34,197,94,.07),transparent 70%)}
+:root:not([data-theme="light"]) .bg-grid{opacity:.5}
+body{font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:.005em}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:padding-box;border:2px solid transparent}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ticker */
+.ticker{margin-left:224px;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;padding:0 clamp(16px,2.2vw,56px);height:34px;border-bottom:1px solid var(--line2);background:rgba(5,7,10,.78);backdrop-filter:blur(6px);position:sticky;top:0;z-index:4;scrollbar-width:none}
+.ticker::-webkit-scrollbar{display:none}body.side-min .ticker{margin-left:66px}
+.tk-i{display:inline-flex;align-items:center;gap:7px;padding:0 12px;height:100%;font-size:12px;color:var(--tx);border-right:1px solid var(--line2)}.tk-i:hover{background:var(--hover);text-decoration:none}
+.tk-i b{font:600 11px var(--mono);letter-spacing:.06em;color:var(--mut)}.tk-i .tkl{margin-right:0}
+.tk-heat{margin-left:auto;border-right:0;border-left:1px solid var(--line2)}.tk-dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor;display:inline-block}
+@media(max-width:760px){.ticker{margin-left:0;top:0}}
+
+/* panel seperti jendela */
+.ws-p{padding:0;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.ws-h{margin:0;padding:9px 14px;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.ws-h h2{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--mut)}.ws-h h2 .mono{color:var(--tx);letter-spacing:.04em;font-size:11px}
+.ws-b{padding:14px}
+.ws-bar{align-items:center;gap:10px;margin:-4px 0 12px}
+.ws-tabs{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:8px;background:rgba(255,255,255,.02);margin-right:auto}
+.ws-tab{background:transparent;border:0;color:var(--mut);font:600 11px var(--mono);letter-spacing:.06em;padding:5px 12px;border-radius:6px;cursor:pointer}.ws-tab:hover{color:var(--tx)}.ws-tab.on{background:rgba(34,197,94,.14);color:var(--g2)}
+.card{border-radius:10px;border-color:var(--line2)}
+.card.glow{box-shadow:none}
+.tile{padding:12px 14px}.tile .k{font:600 10px var(--mono);letter-spacing:.14em;color:var(--dim)}
+.tile .v{font:600 21px var(--mono);margin-top:5px;text-shadow:none}.tile .s{font-size:11px}
+.tiles .tile{background:rgba(255,255,255,.02);border-radius:8px;position:relative}
+.tiles .tile:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--g);opacity:.55}
+
+/* tabel, tombol, navigasi */
+table{font-size:12.5px}th{font:600 10px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+td,th{padding:7px 10px}tbody tr{border-top:1px solid var(--line2)}tr.click:hover td{background:var(--hover)}
+.btn{border-radius:7px}.btn.ghost{border-color:var(--line2)}.btn.sm{padding:4px 10px;font-size:11.5px}
+#nav a{position:relative;border-radius:7px;font-size:13px;padding:8px 10px}
+#nav a.on{background:rgba(34,197,94,.08);border-color:transparent;box-shadow:none}
+#nav a.on:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--g);box-shadow:0 0 10px var(--g)}
+body.side-min #nav a.on:before{left:-8px}
+.badge{border-radius:6px;font:600 10px var(--mono);letter-spacing:.06em}
+h1{font-size:23px;letter-spacing:-.02em}.head{margin-bottom:14px}
+.pc-canvas{height:clamp(380px,56vh,720px)}
+.pc-tf .btn,.tfs .btn{min-width:40px}
+.heatcv{border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tema terang: ticker & koreksi tata letak kecil */
+:root[data-theme="light"] .ticker{background:rgba(255,255,255,.9);border-bottom-color:rgba(15,23,42,.09)}
+:root[data-theme="light"] .tk-i{border-right-color:rgba(15,23,42,.08)}
+.cons .r{grid-template-columns:78px 1fr}.cons .coin{display:flex;align-items:center;white-space:nowrap}
+.tw-scroll td,.tw-scroll th{padding:7px 8px}.tw-scroll table{font-size:12px}
+
+/* tooltip penjelasan (ikon ?): kotak mengambang tunggal (#tipbox) agar tidak terpotong panel */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line2);color:var(--mut);font:700 10px var(--mono);cursor:help;vertical-align:middle;margin-left:4px;user-select:none}
+.tip:hover,.tip:focus{color:var(--g2);border-color:var(--g2);outline:none}
+#tipbox{position:fixed;z-index:200;display:none;max-width:min(330px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;background:#fff;color:#0f172a;border:1px solid rgba(15,23,42,.15);box-shadow:0 10px 30px rgba(0,0,0,.28);font:400 12px/1.5 system-ui,sans-serif;pointer-events:none}
+:root:not([data-theme="light"]) #tipbox{background:#0d1217;color:#e8eeea;border-color:rgba(120,255,180,.25)}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Onchain Sonar - pelacak smart money on-chain
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/onchain-sonar
+ExecStart=/usr/bin/python3 %h/onchain-sonar/sonar.py
+Restart=on-failure
+RestartSec=5
+# hardening ringan
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

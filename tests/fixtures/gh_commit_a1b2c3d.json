@@ -1,0 +1,17 @@
+{
+ "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+ "files": [
+  {
+   "filename": "modules/statics/src/coins/erc20Coins.ts",
+   "status": "modified",
+   "additions": 20,
+   "deletions": 0,
+   "patch": "@@ -5120,6 +5120,26 @@ export const erc20Coins = [\n   erc20('e7a2b6c8-1f4d-4d36-9a3b-1c6f8e2d5a10', 'usdt', 'Tether USD', 6, '0xdac17f958d2ee523a2206206994597c13d831ec7', UnderlyingAsset.USDT),\n+  baseEthErc20(\n+    '5c0d6a1e-3b7f-4c52-8e91-7a4f2d9b0c33',\n+    'kcng',\n+    'Kucing Radar Token',\n+    18,\n+    '0xbd14cedfde82af7cdfb1b45e52e00f43c79694c1',\n+    UnderlyingAsset['baseeth:kcng'],\n+  ),\n+  polygonErc20(\n+    '9d1f4b2a-6c8e-4a07-b5d3-2e7c1a9f4b68',\n+    'zmoon',\n+    'ZeroMoon',\n+    6,\n+    '0xabababababababababababababababababababab',\n+    UnderlyingAsset['polygon:zmoon'],\n+  ),\n"
+  },
+  {
+   "filename": "modules/statics/test/unit/coins.ts",
+   "status": "modified",
+   "patch": "@@ -1 +1 @@\n+// test"
+  }
+ ]
+}

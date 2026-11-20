@@ -1,0 +1,22 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "db_path": "sonar.db",
+  "idr_rate": 18254,
+  "telegram": {"bot_token": "", "chat_id": "", "min_notional_usd": 500000, "max_per_minute": 10, "kirim_sinyal": true},
+  "github": {"token": "", "poll_seconds": 600, "lookback_days": 3,
+             "repos": [{"repo": "BitGo/BitGoJS", "paths": ["modules/statics/src/"]}]},
+  "etherscan": {"api_key": "", "base_url": "https://api.etherscan.io/v2/api", "chain_ids": [1], "min_interval": 0.35},
+  "hyperliquid": {
+    "poll_seconds": 60, "leaderboard_refresh_seconds": 3600, "max_watched": 30,
+    "week_pnl_min": 1000000, "month_pnl_min": 0, "account_value_min": 1000000,
+    "mm_turnover_ratio": 300, "mm_min_positions": 12,
+    "min_event_notional_usd": 25000, "size_change_pct": 1.0,
+    "realtime": false, "ws_url": "wss://api.hyperliquid.xyz/ws", "ws_max_users": 10
+  },
+  "mm_wallets": [],
+  "mm_poll_seconds": 600,
+  "early_buyers": {"max_pages": 3, "top_n": 15, "min_pct_supply": 0.01, "funding_window_seconds": 86400},
+  "prices": {"ETH": 3300, "BNB": 650, "POL": 0.4, "AVAX": 36},
+  "workers": {"hyperliquid": true, "github": true, "mm": true, "tokens": true, "alerts": true}
+}

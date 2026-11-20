@@ -1,0 +1,22 @@
+[
+ {
+  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "html_url": "https://github.com/BitGo/BitGoJS/commit/a1b2c3d",
+  "commit": {
+   "message": "feat(statics): add KCNG and ZMOON tokens\n\nTicket: WIN-1234",
+   "committer": {
+    "date": "2026-11-18T09:14:22Z"
+   }
+  }
+ },
+ {
+  "sha": "b2c3d4e5f60718293a4b5c6d7e8f901234567890",
+  "html_url": "https://github.com/BitGo/BitGoJS/commit/b2c3d4e",
+  "commit": {
+   "message": "refactor(statics): tidy network definitions",
+   "committer": {
+    "date": "2026-11-17T16:02:10Z"
+   }
+  }
+ }
+]

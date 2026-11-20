@@ -1,0 +1,400 @@
+{
+ "data": [
+  {
+   "id": "bsc_0x8c5c3ee25c6700d1b1ae9ac1c14af7b1d18f39bd",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0x8c5c3ee25c6700d1b1ae9ac1c14af7b1d18f39bd",
+    "name": "CATZ / WBNB",
+    "pool_created_at": "2026-11-19T10:00:00Z",
+    "fdv_usd": "400000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 80,
+      "sells": 55,
+      "buyers": 77,
+      "sellers": 53
+     },
+     "h24": {
+      "buys": 80,
+      "sells": 55,
+      "buyers": 77,
+      "sellers": 53
+     }
+    },
+    "volume_usd": {
+     "h1": "18000.0",
+     "h24": "36000.0"
+    },
+    "reserve_in_usd": "60000"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0x291d6d744536c2e4c1f1c3a72dbf036de35c5f0b",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v2",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  {
+   "id": "bsc_0x3e156e2a6ca368daa392fbd03145ee39a4ec28de",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0x3e156e2a6ca368daa392fbd03145ee39a4ec28de",
+    "name": "HONEY / WBNB",
+    "pool_created_at": "2026-11-19T10:05:00Z",
+    "fdv_usd": "300000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 45,
+      "sells": 0,
+      "buyers": 42,
+      "sellers": 0
+     },
+     "h24": {
+      "buys": 45,
+      "sells": 0,
+      "buyers": 42,
+      "sellers": 0
+     }
+    },
+    "volume_usd": {
+     "h1": "12000.0",
+     "h24": "24000.0"
+    },
+    "reserve_in_usd": "40000"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0x31985c9ef57cca5af11698baf0fc80dcc6e63db6",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v2",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  {
+   "id": "bsc_0x811477b41f4506b5b6ced342aac3345051f13fe6",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0x811477b41f4506b5b6ced342aac3345051f13fe6",
+    "name": "TINY / WBNB",
+    "pool_created_at": "2026-11-19T10:10:00Z",
+    "fdv_usd": "9000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 5,
+      "sells": 4,
+      "buyers": 2,
+      "sellers": 2
+     },
+     "h24": {
+      "buys": 5,
+      "sells": 4,
+      "buyers": 2,
+      "sellers": 2
+     }
+    },
+    "volume_usd": {
+     "h1": "450.0",
+     "h24": "900.0"
+    },
+    "reserve_in_usd": "1500"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0x0c8c3dac3ae6e53a78eeed4ec9b5d89df68166ed",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v2",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  {
+   "id": "bsc_0x1a72434d077d6372995f4d46f6398cf0647920bb",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0x1a72434d077d6372995f4d46f6398cf0647920bb",
+    "name": "THIN / WBNB",
+    "pool_created_at": "2026-11-19T10:15:00Z",
+    "fdv_usd": "50000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 12,
+      "sells": 9,
+      "buyers": 9,
+      "sellers": 7
+     },
+     "h24": {
+      "buys": 12,
+      "sells": 9,
+      "buyers": 9,
+      "sellers": 7
+     }
+    },
+    "volume_usd": {
+     "h1": "1500.0",
+     "h24": "3000.0"
+    },
+    "reserve_in_usd": "5000"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0x9eb15e632c99b9d5348bdc81a067b5ea8a624486",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v3",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  {
+   "id": "bsc_0x9563d40c0fa91d3ff3c05bd8d1195211547699db",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0x9563d40c0fa91d3ff3c05bd8d1195211547699db",
+    "name": "FDVH / WBNB",
+    "pool_created_at": "2026-11-19T10:20:00Z",
+    "fdv_usd": "20000000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 60,
+      "sells": 40,
+      "buyers": 57,
+      "sellers": 38
+     },
+     "h24": {
+      "buys": 60,
+      "sells": 40,
+      "buyers": 57,
+      "sellers": 38
+     }
+    },
+    "volume_usd": {
+     "h1": "9000.0",
+     "h24": "18000.0"
+    },
+    "reserve_in_usd": "30000"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0xc8a16d5aab4be48a75f9cd5a6654241d33ea5d15",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v2",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  {
+   "id": "bsc_0xb22142bc5e361ed11327f1f3acc698a6c9eca092",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00001",
+    "address": "0xb22142bc5e361ed11327f1f3acc698a6c9eca092",
+    "name": "CATZ / WBNB",
+    "pool_created_at": "2026-11-19T10:30:00Z",
+    "fdv_usd": "400000",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "h1": "42.5",
+     "h24": "42.5"
+    },
+    "transactions": {
+     "h1": {
+      "buys": 10,
+      "sells": 8,
+      "buyers": 7,
+      "sellers": 6
+     },
+     "h24": {
+      "buys": 10,
+      "sells": 8,
+      "buyers": 7,
+      "sellers": 6
+     }
+    },
+    "volume_usd": {
+     "h1": "2400.0",
+     "h24": "4800.0"
+    },
+    "reserve_in_usd": "8000"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "bsc_0x291d6d744536c2e4c1f1c3a72dbf036de35c5f0b",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "bsc_0x2abf75dcd7cb2fc141636f5783c27bfe51587319",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pancakeswap_v2",
+      "type": "dex"
+     }
+    }
+   }
+  }
+ ],
+ "included": [
+  {
+   "id": "bsc_0x291d6d744536c2e4c1f1c3a72dbf036de35c5f0b",
+   "type": "token",
+   "attributes": {
+    "address": "0x291d6d744536c2e4c1f1c3a72dbf036de35c5f0b",
+    "name": "Cat Zilla",
+    "symbol": "CATZ",
+    "decimals": 18
+   }
+  },
+  {
+   "id": "bsc_0x31985c9ef57cca5af11698baf0fc80dcc6e63db6",
+   "type": "token",
+   "attributes": {
+    "address": "0x31985c9ef57cca5af11698baf0fc80dcc6e63db6",
+    "name": "Honey Pot",
+    "symbol": "HONEY",
+    "decimals": 18
+   }
+  },
+  {
+   "id": "bsc_0x0c8c3dac3ae6e53a78eeed4ec9b5d89df68166ed",
+   "type": "token",
+   "attributes": {
+    "address": "0x0c8c3dac3ae6e53a78eeed4ec9b5d89df68166ed",
+    "name": "Tiny Coin",
+    "symbol": "TINY",
+    "decimals": 18
+   }
+  },
+  {
+   "id": "bsc_0x9eb15e632c99b9d5348bdc81a067b5ea8a624486",
+   "type": "token",
+   "attributes": {
+    "address": "0x9eb15e632c99b9d5348bdc81a067b5ea8a624486",
+    "name": "Thin Coin",
+    "symbol": "THIN",
+    "decimals": 18
+   }
+  },
+  {
+   "id": "bsc_0xc8a16d5aab4be48a75f9cd5a6654241d33ea5d15",
+   "type": "token",
+   "attributes": {
+    "address": "0xc8a16d5aab4be48a75f9cd5a6654241d33ea5d15",
+    "name": "Fdv High",
+    "symbol": "FDVH",
+    "decimals": 18
+   }
+  },
+  {
+   "id": "pancakeswap_v2",
+   "type": "dex",
+   "attributes": {
+    "name": "Pancakeswap V2 (BSC)"
+   }
+  },
+  {
+   "id": "pancakeswap_v3",
+   "type": "dex",
+   "attributes": {
+    "name": "Pancakeswap V3 (BSC)"
+   }
+  }
+ ]
+}

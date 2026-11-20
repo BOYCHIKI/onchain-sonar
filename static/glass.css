@@ -1,0 +1,109 @@
+/* Glass-lite: tampilan kaca ringan. Dimuat SETELAH pro.css.
+   Prinsip performa: latar statis (gradasi) agar kaca terlihat bagus tanpa blur berat; blur HANYA di sidebar, ticker, dan kartu ringkasan;
+   panel berisi chart/canvas tetap solid. Otomatis solid bila pengguna meminta transparansi dikurangi atau browser tak mendukung blur. */
+:root{--r:20px;--glass:rgba(18,26,22,.58);--glass-b:rgba(255,255,255,.09);--glass-hi:rgba(255,255,255,.07);--solid:#0c1210}
+:root[data-theme="light"]{--glass:rgba(255,255,255,.66);--glass-b:rgba(255,255,255,.95);--glass-hi:rgba(255,255,255,.9);--solid:#ffffff}
+
+/* latar: gradasi statis + cahaya lembut (tanpa foto, tanpa animasi) */
+html,body{background:var(--bg)}
+.bg-glow{background:
+  radial-gradient(900px 520px at 78% -8%,rgba(34,197,94,.16),transparent 70%),
+  radial-gradient(700px 480px at 8% 92%,rgba(45,212,191,.10),transparent 70%),
+  radial-gradient(600px 400px at 100% 70%,rgba(167,139,250,.08),transparent 70%)}
+:root[data-theme="light"] .bg-glow{background:
+  radial-gradient(900px 520px at 78% -8%,rgba(34,197,94,.16),transparent 70%),
+  radial-gradient(700px 480px at 8% 92%,rgba(45,212,191,.14),transparent 70%),
+  radial-gradient(600px 400px at 100% 70%,rgba(167,139,250,.10),transparent 70%)}
+
+/* kartu & panel: kaca tipis tanpa blur (murah), sudut besar, highlight tepi atas */
+.card,.ws-p{border-radius:var(--r);background:linear-gradient(180deg,var(--glass-hi),transparent 38%),var(--glass);border:1px solid var(--glass-b);
+  backdrop-filter:none;box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 32px -18px rgba(0,0,0,.55)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .ws-p{box-shadow:inset 0 1px 0 #fff,0 10px 30px -16px rgba(15,60,35,.22),0 0 0 1px rgba(15,23,42,.05)}
+.ws-h{background:transparent;border-bottom:1px solid var(--glass-b)}
+.ws-p:has(canvas),.ws-p:has(.pc-canvas),.ws-p:has(.heatcv){background:var(--solid)}      /* chart/heatmap: solid agar tajam dan ringan */
+.tiles .tile{border-radius:16px}
+
+/* blur HANYA di tiga tempat */
+.side{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.ticker{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ws-p:has(.tiles){backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15)}
+
+/* sidebar melayang berbentuk kapsul (desktop saja) */
+@media(min-width:761px){
+  .side{left:10px;top:10px;bottom:10px;width:204px;border:1px solid var(--glass-b);border-radius:24px;background:var(--glass);box-shadow:inset 0 1px 0 var(--glass-hi),0 18px 40px -20px rgba(0,0,0,.6)}
+  body.side-min .side{width:50px;left:8px;padding:20px 5px}
+  body.side-min .ticker{margin-left:66px}
+}
+/* navigasi berbentuk pil dengan aksen */
+#nav a{border-radius:999px;padding:9px 14px}
+#nav a.on{background:linear-gradient(90deg,rgba(34,197,94,.22),rgba(34,197,94,.08));color:var(--g2);border-color:rgba(34,197,94,.3)}
+:root[data-theme="light"] #nav a.on{color:#15803d}
+#nav a.on:before{display:none}
+.btn{border-radius:999px}.btn.sm{padding:4px 12px}
+.badge{border-radius:999px}
+.ws-tabs{border-radius:999px}.ws-tab{border-radius:999px}
+input,select,textarea{border-radius:12px}
+
+/* fallback: transparansi dikurangi / tanpa dukungan blur -> solid, tanpa blur */
+@media (prefers-reduced-transparency:reduce){
+  .card,.ws-p{background:var(--solid)}
+  .side,.ticker,.ws-p:has(.tiles){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--solid)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.side,.ticker{background:var(--solid)}}
+
+/* papan klaster (Intel) */
+.cb{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr);gap:22px;align-items:start}
+.cb-l{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cb-ring{width:100%;max-width:210px}.cb-big{font:700 24px var(--mono)}.cb-sm{font:600 8.5px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.cb-note{font-size:11.5px;margin:6px 0 0}
+.cb-r{display:flex;flex-direction:column;gap:10px}
+.cb-card{border:1px solid var(--glass-b);border-radius:16px;background:rgba(255,255,255,.03);padding:0}
+:root[data-theme="light"] .cb-card{background:rgba(255,255,255,.55)}
+.cb-card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;padding:12px 14px}
+.cb-card summary::-webkit-details-marker{display:none}
+.cb-card[open]{border-color:var(--line)}
+.cb-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cb-name{font-weight:600}.cb-pct{font-size:18px;font-weight:700}
+.cb-bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line2);overflow:hidden}.cb-bar i{display:block;height:100%;border-radius:99px}
+.cb-meta{grid-column:1/-1;font-size:12px}
+.cb-mem{padding:2px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.cb-row{display:flex;align-items:center;gap:10px;font-size:12.5px;flex-wrap:wrap}.cb-row>span:first-child{flex:1 1 140px}
+.cb-oth{padding:4px 6px;font-size:12.5px}
+.cb-h{margin:18px 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+@media(max-width:760px){.cb{grid-template-columns:1fr}.cb-ring{max-width:170px}}
+
+/* Command Center */
+.cc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc-card{position:relative;display:block;padding:14px 16px 14px 18px;border-radius:16px;border:1px solid var(--glass-b);background:rgba(255,255,255,.035);color:var(--tx);text-decoration:none;overflow:hidden;transition:transform .15s,border-color .15s}
+:root[data-theme="light"] .cc-card{background:rgba(255,255,255,.6)}
+.cc-card:hover{text-decoration:none;transform:translateY(-2px);border-color:var(--line)}
+.cc-card:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--mut)}
+.cc-card.sev-high:before{background:var(--red)}.cc-card.sev-med:before{background:var(--amber)}.cc-card.sev-info:before{background:var(--g)}
+.cc-sev{font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cc-card.sev-high .cc-sev{color:var(--red)}.cc-card.sev-med .cc-sev{color:var(--amber)}.cc-card.sev-info .cc-sev{color:var(--g2)}
+.cc-t{margin-top:6px;font-weight:600;font-size:14.5px;line-height:1.35;display:flex;align-items:flex-start;gap:6px}
+.cc-s{margin-top:4px;font-size:12px;color:var(--mut);line-height:1.4}
+.cc-calm{display:flex;align-items:center;gap:8px;color:var(--mut);padding:6px 2px}
+@media (prefers-reduced-motion:reduce){.cc-card{transition:none}}
+
+/* Konfluensi */
+.cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cf-card{border:1px solid var(--glass-b);border-radius:16px;background:rgba(255,255,255,.035)}
+:root[data-theme="light"] .cf-card{background:rgba(255,255,255,.6)}
+.cf-card[open]{border-color:var(--line)}
+.cf-card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:12px 14px}
+.cf-card summary::-webkit-details-marker{display:none}
+.cf-coin{display:flex;align-items:center;gap:6px;font-size:15px}.cf-lab{font-weight:600;font-size:12.5px}.cf-bias{font-size:20px;font-weight:700}
+.cf-bar,.cf-fb{position:relative;height:6px;border-radius:99px;background:var(--line2);overflow:hidden;grid-column:1/-1}
+.cf-bar:after,.cf-fb:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut);opacity:.6}
+.cf-bar i,.cf-fb i{position:absolute;top:0;bottom:0;border-radius:99px}
+.cf-meta{grid-column:1/-1;font-size:11.5px}
+.cf-fs{padding:2px 14px 12px;display:flex;flex-direction:column;gap:9px}
+.cf-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.cf-fb{grid-column:auto}
+
+/* AI: mode bandingkan GPT vs Claude */
+.ai-cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ai-col{border:1px solid var(--glass-b);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03);min-width:0}
+:root[data-theme="light"] .ai-col{background:rgba(255,255,255,.6)}
+.ai-ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.ai-ch b{font-size:15px}
+@media(max-width:860px){.ai-cmp{grid-template-columns:1fr}}

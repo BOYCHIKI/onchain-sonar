@@ -1,0 +1,27 @@
+{
+ "status": "1",
+ "message": "OK",
+ "result": [
+  {
+   "blockNumber": "30000006",
+   "timeStamp": "1794500012",
+   "hash": "0xf2eb7711ddc912fe7fd271b0192ca4dedaabfb5b2bd2a790bac0bc986f80f9de",
+   "nonce": "2",
+   "blockHash": "0x1a74b78354b410aa2d21de94540e9f072ff4a568c8c4fb5947874f10e4efeba7",
+   "from": "0xa7ccdda70023be465a97a0e62db75b7e6ec380cc",
+   "contractAddress": "0xbd14cedfde82af7cdfb1b45e52e00f43c79694c1",
+   "to": "0x0068f93ea0b37836995e4daf7b6ebbe84d07a84d",
+   "value": "11000000000000000352321536",
+   "tokenName": "Kucing Radar Token",
+   "tokenSymbol": "KCNG",
+   "tokenDecimal": "18",
+   "transactionIndex": "12",
+   "gas": "210000",
+   "gasPrice": "1000000",
+   "gasUsed": "98000",
+   "cumulativeGasUsed": "1500000",
+   "input": "deprecated",
+   "confirmations": "250000"
+  }
+ ]
+}
