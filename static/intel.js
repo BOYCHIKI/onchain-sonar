@@ -24,6 +24,7 @@ Object.assign(I18N.id, {
   "ind.scan": "Belum selesai dipindai: status {0}. Bukti belum lengkap.", "ind.mint_auth": "Mint authority masih aktif: penerbit bisa mencetak token baru dan mengencerkan pemegang.",
   "ind.mint_auth.ok": "Mint authority sudah dicabut: suplai tidak bisa ditambah.", "ind.freeze_auth": "Freeze authority aktif: penerbit bisa membekukan akun token tertentu.",
   "ind.creator": "Pembuat tidak terdeteksi (token terlalu tua atau di luar jangkauan pemindaian); analisis bundle tidak tersedia.",
+  "ind.dev_history": "Pembuat ini membuat {0} token lain yang dipindai Sonar; {1} bermasalah (risiko tinggi atau pemegang besar sudah menjual).", "ind.dev_history.info": "Pembuat ini membuat {0} token lain yang dipindai Sonar; tidak ada yang bermasalah (riwayat bisa tidak lengkap).",
   "ind.creator_sold": "Pembuat melepas sebagian besar: kini {0}% vs puncak {1}% (turun {2} poin).", "ind.creator_hold": "Pembuat memegang {0}% suplai (puncak {1}%).",
   "ind.concentration": "10 pemegang terbesar (di luar pool) memegang {0}% suplai.", "ind.concentration.ok": "Konsentrasi pemegang wajar: 10 teratas (di luar pool) memegang {0}%.",
   "ind.bundle": "{0} wallet membeli di slot peluncuran dan memegang {1}% suplai.", "ind.same_slot": "{0} wallet membeli tepat di slot peluncuran (pola paket transaksi).",
@@ -59,6 +60,7 @@ Object.assign(I18N.en, {
   "ind.scan": "Scan not finished: status {0}. Evidence is incomplete.", "ind.mint_auth": "Mint authority still active: the issuer can mint new tokens and dilute holders.",
   "ind.mint_auth.ok": "Mint authority revoked: supply cannot be increased.", "ind.freeze_auth": "Freeze authority active: the issuer can freeze specific token accounts.",
   "ind.creator": "Creator not detected (token too old or outside scan range); bundle analysis unavailable.",
+  "ind.dev_history": "This creator made {0} other token(s) Sonar scanned; {1} had problems (high risk or big holders dumped).", "ind.dev_history.info": "This creator made {0} other token(s) Sonar scanned; none had problems (history may be incomplete).",
   "ind.creator_sold": "Creator sold most of the position: now {0}% vs peak {1}% (down {2} points).", "ind.creator_hold": "Creator holds {0}% of supply (peak {1}%).",
   "ind.concentration": "Top 10 holders (excluding pool) hold {0}% of supply.", "ind.concentration.ok": "Holder concentration looks normal: top 10 (excluding pool) hold {0}%.",
   "ind.bundle": "{0} wallets bought in the launch slot and hold {1}% of supply.", "ind.same_slot": "{0} wallets bought exactly in the launch slot (bundled-transaction pattern).",
@@ -328,12 +330,15 @@ function commandBody(d) {
       default: return [T("cc.heat", T("heat." + c.label), c.score), T("cc.heat.s")];
     }
   };
+  window.ccTxt = txt;
   if (!d.cards.length) return `<div class="cc-calm"><i class="cb-dot" style="background:var(--g)"></i>${T("cc.calm")}</div>`;
   return `<div class="cc">${d.cards.map(c => { const [t, s] = txt(c); return `<a class="cc-card sev-${c.sev}" href="${esc(c.href)}"><span class="cc-sev">${T("cc.sev." + c.sev)}</span><div class="cc-t">${c.coin && ["move", "funding", "liq", "conf"].includes(c.t) ? tkLogo("hl", c.coin, c.coin, 20) : ""}${esc(t)}</div><div class="cc-s">${esc(s)}</div></a>`; }).join("")}</div>${d.total > d.cards.length ? `<p class="muted" style="font-size:11.5px;margin:10px 0 0">${T("cc.more", d.total - d.cards.length)}</p>` : ""}`;
 }
 
 /* ---------- Konfluensi: satu arah + keyakinan per koin, setiap faktor terlihat ---------- */
 Object.assign(I18N.id, {
+  "oc.title": "Hasil sinyal meme", "oc.none": "Belum ada sinyal yang diukur. Hasil muncul setelah sinyal meme berumur 1 jam.", "oc.tracked": "{0} sinyal dilacak. Harga diukur ulang setelah 1, 6 dan 24 jam.", "oc.all": "Semua", "oc.clean": "Tanpa peringatan", "oc.flagged": "Dengan peringatan", "oc.spike": "Lonjakan aktivitas", "oc.med": "Keyakinan sedang", "oc.low": "Keyakinan rendah", "oc.up": "naik", "oc.med2": "median", "oc.rug": "ambruk", "oc.few": "Sampel baru {0}: belum cukup", "oc.note": "Sel baru ditampilkan bila sampel minimal {0}. ambruk = turun 50% atau lebih. Harga publik tertunda, tanpa biaya dan slippage. Bukan prediksi dan bukan saran finansial.",
+  "nr.title": "Narasi pasar", "nr.all": "Lihat semua {0} narasi", "nr.sub": "Pilih narasi untuk melihat koin di dalamnya.", "nr.cb": "{0} koin · {1}% naik", "nr.back": "Kembali", "nr.up": "Naik", "nr.pop2": "Pilih koin untuk membuka Terminal-nya.", "nr.coin": "Koin", "nr.price": "Harga", "nr.vol": "Volume 24j", "nr.breadth": "{0}% naik", "nr.lead": "pemimpin", "nr.note": "Pemetaan koin ke narasi bersifat perkiraan dan statis. Perubahan 24 jam berbobot volume dari perp Hyperliquid. Bukan saran finansial.",
   "cf.title": "Konfluensi pasar", "cf.conv": "keyakinan {0}%", "cf.cov": "{0}% faktor tersedia", "cf.bearish": "Bearish", "cf.lean_bear": "Condong turun", "cf.mixed": "Campuran", "cf.lean_bull": "Condong naik", "cf.bullish": "Bullish",
   "cf.f.momentum": "Harga {0}% dalam 24 jam", "cf.f.funding": "Funding {0}% APR (posisi ramai dibaca kontrarian)", "cf.f.oi": "Open interest {0}% dalam 1 jam (OI naik + harga naik = long baru)",
   "cf.f.whales": "Paus yang dipantau: net {0} ({1} posisi)", "cf.f.liq": "Bahan bakar likuidasi: net {0} (short di atas mendorong naik, long di bawah mendorong turun)", "cf.f.book": "Bid = {0}% dari kedalaman 20 level",
@@ -342,6 +347,8 @@ Object.assign(I18N.id, {
   "cc.conf": "Konfluensi {0}: {1} ({2})", "cc.conf.s": "Keyakinan {0}%. Buka Terminal untuk rinciannya.",
 });
 Object.assign(I18N.en, {
+  "oc.title": "Meme signal results", "oc.none": "No signals measured yet. Results appear once a meme signal is 1 hour old.", "oc.tracked": "{0} signals tracked. Price is re-measured after 1, 6 and 24 hours.", "oc.all": "All", "oc.clean": "No warnings", "oc.flagged": "With warnings", "oc.spike": "Activity spikes", "oc.med": "Medium confidence", "oc.low": "Low confidence", "oc.up": "up", "oc.med2": "median", "oc.rug": "collapsed", "oc.few": "Only {0} samples: not enough yet", "oc.note": "A cell is shown only with at least {0} samples. collapsed = down 50% or more. Public prices are delayed and exclude fees and slippage. Not a prediction and not financial advice.",
+  "nr.title": "Market narratives", "nr.all": "See all {0} narratives", "nr.sub": "Pick a narrative to see the coins inside it.", "nr.cb": "{0} coins · {1}% up", "nr.back": "Back", "nr.up": "Up", "nr.pop2": "Pick a coin to open its Terminal.", "nr.coin": "Coin", "nr.price": "Price", "nr.vol": "24h volume", "nr.breadth": "{0}% up", "nr.lead": "leader", "nr.note": "Coin-to-narrative mapping is approximate and static. Volume-weighted 24h change from Hyperliquid perps. Not financial advice.",
   "cf.title": "Market confluence", "cf.conv": "conviction {0}%", "cf.cov": "{0}% of factors available", "cf.bearish": "Bearish", "cf.lean_bear": "Leans down", "cf.mixed": "Mixed", "cf.lean_bull": "Leans up", "cf.bullish": "Bullish",
   "cf.f.momentum": "Price {0}% in 24h", "cf.f.funding": "Funding {0}% APR (crowding is read as a contrarian signal)", "cf.f.oi": "Open interest {0}% in 1h (rising OI with rising price = new longs)",
   "cf.f.whales": "Tracked whales: net {0} ({1} positions)", "cf.f.liq": "Liquidation fuel: net {0} (shorts above push up, longs below push down)", "cf.f.book": "Bids are {0}% of top-20 depth",
@@ -446,6 +453,7 @@ async function pgIntel(chain, contract) {
       },
     },
     { id: "thesis", size: 12, title: () => T("ai.title"), render: b => thesisPanel(b, () => ({ scope: "token", chain: String(chain), contract })) },
+    { id: "notes", size: 4, title: () => T("nt.title"), render: b => { notesCard(b, "token", `${chain}/${contract}`); } },
     {
       id: "timeline", size: 4, title: () => T("intel.timeline"), render: b => {
         b.innerHTML = `<div class="feed">${c.timeline.length ? c.timeline.map(t => `<div class="ev"><span class="t">${ago(t.ts)}</span><span class="badge b-${t.kind === "DEV" ? "gD" : "SIG"}">${esc(t.type)}</span><div class="main"><span class="sigtitle">${esc(sigTitle({ kind: t.kind, type: t.type, coin: t.coin, title: t.title, detail: t.detail }))}</span></div></div>`).join("") : `<div class="empty">${T("intel.notl")}</div>`}</div>`;

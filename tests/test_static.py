@@ -19,7 +19,7 @@ class StaticAssetTests(unittest.TestCase):
         html = (STATIC / "index.html").read_text(encoding="utf8")
         srcs = re.findall(r'<script src="/static/([^"]+)"', html)
         self.assertEqual([s.split("/")[-1] for s in srcs],
-                         ["i18n.js", "logo.js", "lightweight-charts.standalone.production.js", "workspace.js", "chart.js", "ai.js", "terminal.js", "ticker.js", "intel.js", "app.js"])
+                         ["i18n.js", "logo.js", "lightweight-charts.standalone.production.js", "workspace.js", "chart.js", "ai.js", "terminal.js", "ticker.js", "intel.js", "notes.js", "sheet.js", "app.js"])
         for s in srcs:
             self.assertTrue((STATIC / s).is_file(), s)
         self.assertNotRegex(html, r'<script[^>]+src="https?://')             # tidak ada skrip pihak ketiga yang dimuat dari internet
@@ -28,9 +28,11 @@ class StaticAssetTests(unittest.TestCase):
         self.assertLess(html.index("/static/style.css"), html.index("/static/pro.css"))                 # tema pro menimpa style.css, bukan sebaliknya
         self.assertTrue((STATIC / "pro.css").is_file())
         self.assertLess(html.index("/static/pro.css"), html.index("/static/glass.css"))                # glass-lite dimuat terakhir
+        self.assertLess(html.index("/static/glass.css"), html.index("/static/liquid.css"))              # tema terang liquid-glass menimpa glass-lite
+        self.assertTrue((STATIC / "silk.svg").is_file())
         glass = (STATIC / "glass.css").read_text(encoding="utf8")
         self.assertIn("prefers-reduced-transparency", glass)                                           # fallback solid
-        self.assertLessEqual(len(re.findall(r"[{;]backdrop-filter:blur\(\d+px", glass)), 3)            # blur hanya di sidebar, ticker, kartu ringkasan (performa)
+        self.assertLessEqual(len(re.findall(r"[{;]backdrop-filter:blur\(\d+px", re.sub(r"::backdrop\{[^}]*\}", "", glass))), 3)            # blur hanya di sidebar, ticker, kartu ringkasan (performa)
 
     def test_chart_and_workspace_expose_expected_entry_points(self):
         self.assertIn("function workspace(", (STATIC / "workspace.js").read_text(encoding="utf8"))

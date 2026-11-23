@@ -255,6 +255,19 @@ def build_routes(app):
         except Exception as e:  # noqa: BLE001
             raise ApiError(502, f"Data pasar gagal: {type(e).__name__}")
 
+    @route("GET", "/api/meme/outcomes")
+    def _(m, q, b):
+        from ..analysis import outcomes
+        return outcomes.summary(db)
+
+    @route("GET", "/api/narratives")
+    def _(m, q, b):
+        from ..analysis import narratives
+        try:
+            return narratives.build(svc.terminal_markets(app)["markets"])
+        except Exception as e:  # noqa: BLE001
+            raise ApiError(502, f"Data pasar gagal: {type(e).__name__}")
+
     @route("GET", "/api/terminal/market")
     def _(m, q, b):
         try:
@@ -353,6 +366,55 @@ def build_routes(app):
             return bw.process_birdeye(app, force=True)
         except Exception as e:  # noqa: BLE001
             raise ApiError(502, str(e))
+
+    @route("GET", "/api/notes")
+    def _(m, q, b):
+        from .. import notes
+        g = lambda k: (q.get(k) or [""])[0]
+        return {"notes": notes.list_notes(db, g("kind") or None, g("tag") or None, g("status") or None, g("q") or None)}
+
+    @route("GET", "/api/note")
+    def _(m, q, b):
+        from .. import notes
+        try:
+            return {"note": notes.get(db, (q.get("kind") or [""])[0], (q.get("subject") or [""])[0])}
+        except ValueError as e:
+            raise ApiError(400, str(e))
+
+    @route("POST", "/api/note")
+    def _(m, q, b):
+        from .. import notes
+        try:
+            return {"ok": True, "note": notes.set_note(db, b.get("kind"), b.get("subject"), b.get("note"), b.get("tags"), b.get("status"))}
+        except ValueError as e:
+            raise ApiError(400, str(e))
+
+    @route("DELETE", "/api/note")
+    def _(m, q, b):
+        from .. import notes
+        try:
+            notes.delete(db, (q.get("kind") or [""])[0], (q.get("subject") or [""])[0])
+        except ValueError as e:
+            raise ApiError(400, str(e))
+        return {"ok": True}
+
+    @route("GET", "/api/export/(wallets|notes)")
+    def _(m, q, b):
+        from .. import notes
+        fmt = (q.get("fmt") or ["csv"])[0]
+        _need(fmt in ("csv", "md"), "format harus csv atau md")
+        stamp = __import__("time").strftime("%Y%m%d")
+        if m.group(1) == "wallets":
+            rows = notes.wallet_rows(app)
+            body, ctype = (notes.to_csv(rows), "text/csv; charset=utf-8") if fmt == "csv" else (notes.to_markdown(rows), "text/markdown; charset=utf-8")
+        else:
+            nrows = notes.list_notes(db)
+            if fmt == "csv":
+                flat = [{"kind": r["kind"], "subject": r["subject"], "status": r["status"], "tags": ",".join(r["tags"]), "note": r["note"]} for r in nrows]
+                body, ctype = notes.to_csv(flat, ["kind", "subject", "status", "tags", "note"]), "text/csv; charset=utf-8"
+            else:
+                body, ctype = notes.notes_markdown(db), "text/markdown; charset=utf-8"
+        return Raw(200, body.encode("utf-8"), ctype, {"Content-Disposition": f'attachment; filename="sonar-{m.group(1)}-{stamp}.{fmt}"', "Cache-Control": "no-store"})
 
     @route("GET", "/api/focus")
     def _(m, q, b):

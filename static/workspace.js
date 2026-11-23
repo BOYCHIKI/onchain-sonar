@@ -2,11 +2,11 @@
    Pilihan disimpan di localStorage per halaman (kenyamanan per browser). Dimuat sebelum intel.js/app.js. */
 Object.assign(I18N.id, {
   "ws.customize": "Atur tampilan", "ws.done": "Selesai", "ws.reset": "Reset tata letak", "ws.panels": "Panel yang ditampilkan", "ws.hint": "Seret judul panel untuk memindah · tombol ⇔ mengubah lebar · centang untuk menampilkan/menyembunyikan.",
-  "ws.up": "Naik", "ws.down": "Turun", "ws.size": "Ubah lebar", "ws.hide": "Sembunyikan", "side.min": "Ciutkan/lebarkan menu",
+  "ws.full": "Perbesar (Esc untuk menutup)", "ws.up": "Naik", "ws.down": "Turun", "ws.size": "Ubah lebar", "ws.hide": "Sembunyikan", "side.min": "Ciutkan/lebarkan menu",
 });
 Object.assign(I18N.en, {
   "ws.customize": "Customize", "ws.done": "Done", "ws.reset": "Reset layout", "ws.panels": "Visible panels", "ws.hint": "Drag a panel title to move it · ⇔ changes width · tick to show/hide.",
-  "ws.up": "Move up", "ws.down": "Move down", "ws.size": "Change width", "ws.hide": "Hide", "side.min": "Collapse/expand menu",
+  "ws.full": "Expand (Esc to close)", "ws.up": "Move up", "ws.down": "Move down", "ws.size": "Change width", "ws.hide": "Hide", "side.min": "Collapse/expand menu",
 });
 
 const WS_SIZES = [4, 6, 8, 12];
@@ -22,7 +22,7 @@ function workspace(host, key, panels) {
     try { s = JSON.parse(localStorage.getItem(lsKey)) || {}; } catch { }
     s.order = Array.isArray(s.order) ? s.order : [];
     s.size = s.size && typeof s.size === "object" ? s.size : {};
-    if (!Array.isArray(s.hidden)) s.hidden = panels.filter(p => p.hidden).map(p => p.id);
+    if (!Array.isArray(s.hidden)) s.hidden = tab === 1 ? panels.filter(p => p.hidden).map(p => p.id) : [];   // bawaan sederhana hanya di Layout 1; Layout 2-3 menampilkan semua panel
     return s;
   };
   let st = loadState();
@@ -42,7 +42,7 @@ function workspace(host, key, panels) {
   function mount(p) {
     const el = document.createElement("section");
     el.className = "card ws-p"; el.dataset.id = p.id; el.style.gridColumn = `span ${size(p)}`;
-    el.innerHTML = `<div class="ws-h"><h2>${title(p)}</h2><span class="ws-tools"><button type="button" data-a="up" title="${T("ws.up")}">↑</button><button type="button" data-a="down" title="${T("ws.down")}">↓</button>
+    el.innerHTML = `<div class="ws-h"><h2>${title(p)}</h2><span class="ws-tools"><button type="button" data-a="full" title="${T("ws.full")}" aria-label="${T("ws.full")}">⤢</button><button type="button" data-a="up" title="${T("ws.up")}">↑</button><button type="button" data-a="down" title="${T("ws.down")}">↓</button>
       <button type="button" data-a="size" title="${T("ws.size")}">⇔ <i>${WS_LABEL[size(p)]}</i></button><button type="button" data-a="hide" title="${T("ws.hide")}">✕</button></span></div><div class="ws-b"></div>`;
     p.render(el.querySelector(".ws-b"), el);
     const h = el.querySelector(".ws-h");
@@ -57,6 +57,7 @@ function workspace(host, key, panels) {
     });
     el.querySelector(".ws-tools").addEventListener("click", e => {
       const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return;
+      if (a === "full") { wsFull(el); return; }
       if (a === "hide") { st.hidden = [...new Set([...st.hidden, p.id])]; save(); sync(); }
       else if (a === "size") { const i = WS_SIZES.indexOf(size(p)); st.size[p.id] = WS_SIZES[(i + 1) % WS_SIZES.length]; save(); el.style.gridColumn = `span ${st.size[p.id]}`; e.target.closest("button").querySelector("i").textContent = WS_LABEL[st.size[p.id]]; window.dispatchEvent(new Event("resize")); }
       else { const sib = a === "up" ? el.previousElementSibling : el.nextElementSibling; if (sib) { grid.insertBefore(el, a === "up" ? sib : sib.nextSibling); st.order = [...grid.children].map(c => c.dataset.id); save(); } }
@@ -116,3 +117,13 @@ function workspace(host, key, panels) {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* Perbesar panel: muncul di atas halaman (pop-up) dengan latar redup; Esc, klik latar atau tombol ⤢ menutup. */
+function wsFull(el) {
+  const close = () => { el.classList.remove("ws-full"); document.body.classList.remove("ws-lock"); document.querySelector(".ws-scrim")?.remove(); document.removeEventListener("keydown", onKey); window.dispatchEvent(new Event("resize")); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  if (el.classList.contains("ws-full")) { close(); return; }
+  const scrim = document.createElement("div"); scrim.className = "ws-scrim"; scrim.addEventListener("click", close); document.body.appendChild(scrim);
+  el.classList.add("ws-full"); document.body.classList.add("ws-lock"); document.addEventListener("keydown", onKey);
+  window.dispatchEvent(new Event("resize"));            // chart/kanvas menyesuaikan ukuran baru
+}

@@ -3,10 +3,13 @@
 const tkHash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const chainKey = id => (String(id) === "101" || id === "solana" ? "solana" : String(id));
 
+/** Logo resmi yang dibundel lokal: ikon bawaan Hyperliquid untuk ETH bukan berlian Ethereum. */
+const LOCAL_COIN = { ETH: "/static/coins/eth.svg" };
+
 /** kind "hl": id = nama koin Hyperliquid. kind "tok": id = "chain/kontrak" (chain: solana | id chain EVM). */
 function tkLogo(kind, id, sym, size = 22) {
   let src;
-  if (kind === "hl") src = `/api/logo?kind=hl&coin=${encodeURIComponent(id)}`;
+  if (kind === "hl") src = LOCAL_COIN[id] || `/api/logo?kind=hl&coin=${encodeURIComponent(id)}`;
   else { const [c, ...r] = String(id).split("/"); src = `/api/logo?kind=tok&chain=${encodeURIComponent(chainKey(c))}&contract=${encodeURIComponent(r.join("/"))}`; }
   const t = String(sym || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?", h = tkHash(String(id)) % 360;
   return `<span class="tkl" style="--s:${size}px"><i style="background:hsl(${h} 36% 26%);color:hsl(${h} 70% 84%)">${esc(t)}</i><img src="${src}" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>`;

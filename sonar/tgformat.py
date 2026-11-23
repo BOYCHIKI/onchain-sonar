@@ -23,7 +23,7 @@ T = {
         "left": "Sisa", "wallets": "wallet di klaster", "gmcl": "CLUSTER SMART MONEY", "gm_note": "{n} wallet smart money membeli dalam {m} mnt · total {usd}", "tok_age": "umur", "devw": "Dev", "risk": "Risiko", "lv": {"high": "TINGGI", "medium": "SEDANG", "low": "RENDAH", "unknown": "?"}, "dev_sell": "ALERT DEV · PENJUALAN", "dev_move": "ALERT DEV · PEMINDAHAN", "dev_split": "ALERT DEV · PECAH WALLET",
         "dev_lp": "ALERT DEV · TARIK DARI POOL", "dev": "ALERT DEV", "solw": "WALLET SOLANA", "buy": "BELI", "sell": "JUAL", "wallet": "Dompet",
         "tx": "Transaksi", "token": "Token", "maxlev": "Leverage maks.",
-        "delist_note": "Perp ini akan di-delist. Periksa posisi Anda.", "sig": "SINYAL PRA-LISTING", "meme": "RADAR MEME BARU", "listing": "HYPERLIQUID · PERP BARU",
+        "delist_note": "Perp ini akan di-delist. Periksa posisi Anda.", "sig": "SINYAL PRA-LISTING", "spike": "LONJAKAN AKTIVITAS", "meme": "RADAR MEME BARU", "listing": "HYPERLIQUID · PERP BARU",
         "delist": "HYPERLIQUID · DELISTING", "spot": "HYPERLIQUID · TOKEN SPOT BARU", "mm": "SINYAL PRA-LISTING · MARKET MAKER", "devdeploy": "DEV PANTAUAN MERILIS KONTRAK",
         "test": "Tes notifikasi berhasil. Beginilah tampilan alert Anda.", "spot_user": "dibuat pengguna (HIP-1)", "spot_canon": "kanonik",
         "dup": "TICKER KEMBAR", "dup_note": "simbol sama muncul {m} mnt lalu dengan kontrak lain: waspada tiruan. Kontrak pertama:",
@@ -38,7 +38,7 @@ T = {
         "left": "Remaining", "wallets": "wallets in the cluster", "gmcl": "SMART MONEY CLUSTER", "gm_note": "{n} smart-money wallets bought within {m} min · total {usd}", "tok_age": "age", "devw": "Dev", "risk": "Risk", "lv": {"high": "HIGH", "medium": "MEDIUM", "low": "LOW", "unknown": "?"}, "dev_sell": "DEV ALERT · SELL", "dev_move": "DEV ALERT · MOVED TOKENS", "dev_split": "DEV ALERT · SPLIT WALLETS",
         "dev_lp": "DEV ALERT · PULLED FROM POOL", "dev": "DEV ALERT", "solw": "SOLANA WALLET", "buy": "BUY", "sell": "SELL", "wallet": "Wallet",
         "tx": "Transaction", "token": "Token", "maxlev": "Max leverage",
-        "delist_note": "This perp is being delisted. Check your positions.", "sig": "PRE-LISTING SIGNAL", "meme": "NEW MEME RADAR", "listing": "HYPERLIQUID · NEW PERP",
+        "delist_note": "This perp is being delisted. Check your positions.", "sig": "PRE-LISTING SIGNAL", "spike": "ACTIVITY SPIKE", "meme": "NEW MEME RADAR", "listing": "HYPERLIQUID · NEW PERP",
         "delist": "HYPERLIQUID · DELISTING", "spot": "HYPERLIQUID · NEW SPOT TOKEN", "mm": "PRE-LISTING SIGNAL · MARKET MAKER", "devdeploy": "WATCHED DEV DEPLOYED A CONTRACT",
         "test": "Notification test succeeded. This is what your alerts look like.", "spot_user": "user-created (HIP-1)", "spot_canon": "canonical",
         "dup": "DUPLICATE TICKER", "dup_note": "same symbol appeared {m} min ago with a different contract: possible copycat. First contract:",
@@ -46,7 +46,7 @@ T = {
                     "fake_liq": "Suspicious liquidity", "dev_high": "High dev risk"},
     },
 }
-SRC_EMOJI = {"meme_new": "🆕", "hl_listing": "🚀", "hl_delist": "⛔", "hl_spot": "🪙", "github_pr": "🏦", "github_commit": "🏦", "mm_wallet": "🏦", "dev_deploy": "👨‍💻", "gmgn_cluster": "🧠"}
+SRC_EMOJI = {"meme_new": "🆕", "meme_spike": "🔥", "hl_listing": "🚀", "hl_delist": "⛔", "hl_spot": "🪙", "github_pr": "🏦", "github_commit": "🏦", "mm_wallet": "🏦", "dev_deploy": "👨‍💻", "gmgn_cluster": "🧠"}
 DEV_EMOJI = {"DEV_SELL": "🚨", "DEV_MOVE": "⚠️", "DEV_SPLIT": "✂️", "DEV_LP": "💧"}
 
 
@@ -166,15 +166,18 @@ def _signal(ev, lang, extra):
     d = ev.get("detail", {}) or {}
     src, tick, cid = d.get("source") or "", d.get("ticker") or ev.get("coin") or "", d.get("chain")
     emoji = SRC_EMOJI.get(src, "📡")
-    head = {"meme_new": t["meme"], "hl_listing": t["listing"], "hl_delist": t["delist"], "hl_spot": t["spot"], "mm_wallet": t["mm"],
+    head = {"meme_new": t["meme"], "meme_spike": t["spike"], "hl_listing": t["listing"], "hl_delist": t["delist"], "hl_spot": t["spot"], "mm_wallet": t["mm"],
             "dev_deploy": t["devdeploy"], "gmgn_cluster": t["gmcl"]}.get(src) or (f"{t['sig']} · {'GITHUB PR' if src == 'github_pr' else 'GITHUB COMMIT'}" if src.startswith("github") else t["sig"])
     lines = [f"{emoji} <b>{E(head)}{' · ' + E(str(tick)) if tick else ''}</b>"]
     dup = extra.get("dup")
     if dup:
         lines += [f"⚠️ <b>{t['dup']}</b> · " + t["dup_note"].format(m=dup["minutes"]), f"<code>{E(dup['contract'])}</code>"]
-    if src == "meme_new" and d.get("liquidity") is not None:
+    if src in ("meme_new", "meme_spike") and d.get("liquidity") is not None:
         lines += [f"📍 {E(chain_name(cid))} · 💧 {t['liq']} <b>{fmt.usd(d['liquidity'])}</b> · FDV {fmt.usd(d.get('fdv') or 0)}",
                   f"🟢 {d.get('buys', 0)} {t['buys']} / 🔴 {d.get('sells', 0)} {t['sells']} (1h)", _flags_line(t, d.get("flags") or [])]
+        if src == "meme_spike" and d.get("spike"):
+            sp = d["spike"]
+            lines.insert(1, f"🔥 {sp['before']} → {sp['after']} ({sp['ratio']}×) · {sp['minutes']} min")
     elif src == "hl_listing" and (d.get("max_leverage") or d.get("dex")):
         lines.append(f"⚡ <b>{E(str(tick))}</b>" + (f" · {t['maxlev']} <b>{d['max_leverage']}x</b>" if d.get("max_leverage") else "") + (f" · HIP-3 dex <b>{E(str(d['dex']))}</b>" if d.get("dex") else ""))
     elif src == "gmgn_cluster":

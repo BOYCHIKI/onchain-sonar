@@ -8,7 +8,7 @@ from .hl import HLLeaderboardWorker, HLPollWorker
 from .hl_listing import HLListingWorker
 from .hl_quality import HLOutcomeWorker, HLQualityWorker
 from .market_alerts import MarketAlertWorker
-from .memes import MemeWorker
+from .memes import MemeOutcomeWorker, MemeWorker
 from .ops import BackupWorker, HealthWorker
 from .solana import SolScanWorker, SolTrackWorker
 from .intel import IntelWorker
@@ -38,7 +38,7 @@ def build_workers(app):
     if on.get("solana"):
         ws += [SolScanWorker(app), SolTrackWorker(app)]
     if on.get("memes"):
-        ws.append(MemeWorker(app))
+        ws += [MemeWorker(app), MemeOutcomeWorker(app)]
     if on.get("dev"):
         ws += [DevWorker(app), DevWatchWorker(app)]
     if on.get("alerts"):

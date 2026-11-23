@@ -1,4 +1,5 @@
 """SQLite (stdlib). Satu koneksi + lock; WAL supaya UI tetap lancar saat worker menulis."""
+import html
 import json
 import sqlite3
 import threading
@@ -25,6 +26,12 @@ CREATE INDEX IF NOT EXISTS ix_ev ON events(ts);
 CREATE TABLE IF NOT EXISTS signals(
   id INTEGER PRIMARY KEY, ts REAL, source TEXT, ticker TEXT, name TEXT, contract TEXT, chain TEXT,
   confidence TEXT, url TEXT, title TEXT, detail TEXT, dedupe_key TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS meme_outcomes(
+  sig_id INTEGER PRIMARY KEY, network TEXT, token TEXT, symbol TEXT, confidence TEXT, flags TEXT DEFAULT '[]', ts REAL,
+  p0 REAL, p1 REAL, p6 REAL, p24 REAL);
+CREATE TABLE IF NOT EXISTS meme_snap(
+  chain_id INTEGER, token TEXT, ts REAL, trades INTEGER, buys INTEGER, sells INTEGER, price REAL, liq REAL);
+CREATE INDEX IF NOT EXISTS ix_meme_snap ON meme_snap(chain_id, token, ts);
 CREATE TABLE IF NOT EXISTS tokens(
   id INTEGER PRIMARY KEY, chain_id INTEGER, contract TEXT, symbol TEXT DEFAULT '', name TEXT DEFAULT '',
   decimals INTEGER DEFAULT 18, total_supply TEXT DEFAULT '', added_at REAL, status TEXT DEFAULT 'pending',
@@ -67,11 +74,12 @@ CREATE TABLE IF NOT EXISTS tg_muted(address TEXT PRIMARY KEY, ts REAL);
 CREATE TABLE IF NOT EXISTS logos(key TEXT PRIMARY KEY, ctype TEXT, data BLOB, ts REAL, ok INTEGER, url TEXT);
 CREATE TABLE IF NOT EXISTS oi_hist(coin TEXT, ts REAL, oi_usd REAL, funding REAL, mark REAL, PRIMARY KEY(coin, ts));
 CREATE TABLE IF NOT EXISTS l2_snaps(coin TEXT, ts REAL, mid REAL, bids TEXT, asks TEXT, PRIMARY KEY(coin, ts));
+CREATE TABLE IF NOT EXISTS notes(kind TEXT, subject TEXT, note TEXT DEFAULT '', tags TEXT DEFAULT '', status TEXT DEFAULT '', updated_at REAL, PRIMARY KEY(kind, subject));
 CREATE TABLE IF NOT EXISTS labels(address TEXT PRIMARY KEY, name TEXT, kind TEXT DEFAULT 'other', source TEXT DEFAULT 'user', prio INTEGER DEFAULT 4, updated_at REAL);
 """
 
 
-MIGRATIONS = {"meme_pools": {"image": "TEXT"}, "sol_tokens": {"bundle": "TEXT DEFAULT '{}'", "links": "TEXT DEFAULT '{}'", "cluster": "TEXT DEFAULT '[]'",
+MIGRATIONS = {"meme_pools": {"image": "TEXT"}, "meme_outcomes": {"kind": "TEXT DEFAULT 'new'"}, "sol_tokens": {"bundle": "TEXT DEFAULT '{}'", "links": "TEXT DEFAULT '{}'", "cluster": "TEXT DEFAULT '[]'",
                              "cluster_held_pct": "REAL", "cluster_peak_pct": "REAL"}}
 
 
@@ -91,7 +99,19 @@ class DB:
                 for name, ddl in cols.items():
                     if name not in have:
                         self.conn.execute(f"ALTER TABLE {tbl} ADD COLUMN {name} {ddl}")
+            self._unescape_legacy()
             self.conn.commit()
+
+    # Nama token dari sumber lama tersimpan dengan entitas HTML ("&amp;"); bersihkan sekali agar tidak tampil mentah / ter-escape ganda.
+    _TEXT_COLS = {"sol_tokens": ("symbol", "name"), "meme_pools": ("symbol", "name"), "signals": ("ticker", "name", "title"), "events": ("coin", "title")}
+
+    def _unescape_legacy(self):
+        for tbl, cols in self._TEXT_COLS.items():
+            for col in cols:
+                for r in self.conn.execute(f"SELECT rowid AS rid, {col} AS v FROM {tbl} WHERE {col} LIKE '%&%;%'").fetchall():
+                    fixed = html.unescape(r["v"])
+                    if fixed != r["v"]:
+                        self.conn.execute(f"UPDATE {tbl} SET {col}=? WHERE rowid=?", (fixed, r["rid"]))
 
     def exec(self, sql, args=()):
         with self.lock:
@@ -211,8 +231,8 @@ class DB:
             cur = self.exec(
                 """INSERT INTO signals(ts,source,ticker,name,contract,chain,confidence,url,title,detail,dedupe_key)
                    VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                (s.get("ts", time.time()), s["source"], s.get("ticker"), s.get("name"), s.get("contract"),
-                 s.get("chain"), s.get("confidence", "tinggi"), s.get("url"), s.get("title"),
+                (s.get("ts", time.time()), s["source"], html.unescape(s["ticker"]) if s.get("ticker") else s.get("ticker"), html.unescape(s["name"]) if s.get("name") else s.get("name"), s.get("contract"),
+                 s.get("chain"), s.get("confidence", "tinggi"), s.get("url"), html.unescape(s["title"]) if s.get("title") else s.get("title"),
                  json.dumps(s.get("detail", {})), s["dedupe_key"]))
             return cur.lastrowid
         except Exception as e:

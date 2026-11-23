@@ -71,7 +71,7 @@ def is_silent(app, ev, quality, is_focus=False):
             return True
     if ev["kind"] == "SIGNAL":
         d = ev.get("detail") or {}
-        if d.get("source") == "meme_new" and SILENT_FLAGS & set(d.get("flags") or []):
+        if d.get("source") in ("meme_new", "meme_spike") and SILENT_FLAGS & set(d.get("flags") or []):
             return True
     return False
 

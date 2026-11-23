@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#eceded"/><stop offset="1" stop-color="#c6c8cb"/></linearGradient>
+    <linearGradient id="r2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfb"/><stop offset=".5" stop-color="#d6d8da"/><stop offset="1" stop-color="#a4a7ab"/></linearGradient>
+    <linearGradient id="r3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#d2d4d6"/><stop offset=".5" stop-color="#f4f4f5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="r4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e6e7e9"/><stop offset="1" stop-color="#c2c4c7"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="edge" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#e3e5e7"/>
+  <!-- back ribbon -->
+  <path d="M-200 560 C 120 260, 520 700, 900 470 S 1500 120, 1850 330 L1850 -100 L-200 -100 Z" fill="url(#r2)" filter="url(#edge)"/>
+  <path d="M-200 640 C 160 360, 560 800, 940 560 S 1500 220, 1850 430" fill="none" stroke="#8d9094" stroke-opacity=".55" stroke-width="70" filter="url(#soft)"/>
+  <!-- mid ribbon -->
+  <path d="M-200 720 C 200 420, 560 900, 980 640 S 1520 330, 1850 560 L1850 -100 L-200 -100 L-200 720 Z" fill="url(#r1)" filter="url(#edge)" opacity=".96"/>
+  <path d="M-200 800 C 220 520, 600 980, 1000 740 S 1540 440, 1850 660" fill="none" stroke="#7f8286" stroke-opacity=".6" stroke-width="80" filter="url(#soft)"/>
+  <!-- front ribbon -->
+  <path d="M-200 880 C 260 640, 640 1100, 1040 860 S 1560 560, 1850 780 L1850 1200 L-200 1200 Z" fill="url(#r3)" filter="url(#edge)"/>
+  <path d="M-200 990 C 280 760, 680 1200, 1080 960 S 1580 700, 1850 900" fill="none" stroke="#6f7276" stroke-opacity=".55" stroke-width="90" filter="url(#soft)"/>
+  <!-- bottom dome shapes -->
+  <path d="M260 1100 C 360 760, 700 700, 900 900 S 1250 1180, 1400 900 S 1700 760, 1800 1000 L1800 1200 L260 1200 Z" fill="url(#r4)" filter="url(#edge)" opacity=".92"/>
+  <!-- light bloom behind the content area -->
+  <ellipse cx="820" cy="460" rx="620" ry="330" fill="url(#glow)" opacity=".25"/>
+  <ellipse cx="1320" cy="220" rx="360" ry="200" fill="url(#glow)" opacity=".45"/>
+</svg>

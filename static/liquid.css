@@ -1,0 +1,62 @@
+/* Tema "liquid glass terang": kaca susu beningan di atas latar sutra putih-abu (silk.svg), teks hitam, aksen minimal.
+   Hanya berlaku untuk :root[data-theme="light"]; tema gelap tidak berubah. Dimuat paling akhir. */
+:root[data-theme="light"]{
+  --bg:#e6e8ea; --bg2:#f4f5f6; --tx:#0f1113; --mut:#555b62; --dim:#7b8189;
+  --line:rgba(255,255,255,.72); --line2:rgba(15,17,19,.09); --hover:rgba(255,255,255,.55);
+  --glass:rgba(255,255,255,.38); --glass-b:rgba(255,255,255,.75); --glass-hi:rgba(255,255,255,.7); --solid:#f7f8f9;
+  --ink:#111315;
+}
+:root[data-theme="light"] body{background:#e6e8ea url(/static/silk.svg) center top/cover no-repeat fixed}
+:root[data-theme="light"] .bg-grid,:root[data-theme="light"] .bg-glow{display:none}
+:root[data-theme="light"] a{color:var(--ink)}
+
+/* ---------- permukaan kaca ---------- */
+:root[data-theme="light"] :is(.card,.ws-p,.side,.ws-menu){
+  background:linear-gradient(145deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.26) 42%,rgba(255,255,255,.40) 100%);
+  border:1px solid rgba(255,255,255,.80);
+  -webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.04);backdrop-filter:blur(26px) saturate(1.6) brightness(1.04);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),0 0 0 1px rgba(15,17,19,.05),0 28px 60px -30px rgba(40,44,50,.45),0 4px 12px -6px rgba(40,44,50,.18)}
+:root[data-theme="light"] .ws-p:has(canvas),:root[data-theme="light"] .ws-p:has(.pc-canvas),:root[data-theme="light"] .ws-p:has(.heatcv){background:rgba(255,255,255,.72)}
+:root[data-theme="light"] .ws-h{background:transparent;border-bottom:1px solid rgba(15,17,19,.07)}
+:root[data-theme="light"] .ws-h h2,:root[data-theme="light"] h2{color:var(--mut);letter-spacing:.12em}
+:root[data-theme="light"] .tiles .tile,:root[data-theme="light"] .tile{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 10px 24px -16px rgba(40,44,50,.35)}
+:root[data-theme="light"] .tiles .tile:before{background:var(--ink);opacity:.5}
+:root[data-theme="light"] .ticker{background:rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+:root[data-theme="light"] .tk-i{border-right-color:rgba(15,17,19,.08)}
+
+/* ---------- navigasi, tombol, tab: pil kaca timbul ---------- */
+:root[data-theme="light"] #nav a{color:var(--mut);border:1px solid transparent}
+:root[data-theme="light"] #nav a:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+:root[data-theme="light"] #nav a.on{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55));color:var(--ink);border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px rgba(15,17,19,.06),0 8px 18px -10px rgba(40,44,50,.4)}
+:root[data-theme="light"] .brand b{color:var(--ink);text-shadow:none}
+:root[data-theme="light"] .btn{background:linear-gradient(180deg,#2a2d31,#0f1113);color:#fff;border:1px solid #0f1113;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px -10px rgba(15,17,19,.65)}
+:root[data-theme="light"] .btn:hover{filter:brightness(1.15)}
+:root[data-theme="light"] .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.5));color:var(--ink);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 5px rgba(15,17,19,.06),0 6px 16px -10px rgba(40,44,50,.4)}
+:root[data-theme="light"] .btn.danger{background:linear-gradient(180deg,#e5484d,#c1272d);border-color:#c1272d}
+:root[data-theme="light"] .ws-tabs{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85)}
+:root[data-theme="light"] .ws-tab{color:var(--mut)}
+:root[data-theme="light"] .ws-tab.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 4px 10px -6px rgba(40,44,50,.5)}
+:root[data-theme="light"] .lang{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.4)}
+:root[data-theme="light"] .lang button{color:var(--mut)}
+:root[data-theme="light"] .lang button.on{background:#fff;color:var(--ink)}
+:root[data-theme="light"] :is(input,select,textarea){background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);color:var(--ink);box-shadow:inset 0 1px 2px rgba(15,17,19,.06)}
+:root[data-theme="light"] .badge:not([class*=" b-"]){background:rgba(255,255,255,.6);border-color:rgba(15,17,19,.12);color:var(--ink)}
+:root[data-theme="light"] .chip{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9);color:var(--mut)}
+
+/* ---------- tabel: baris bersih, sorotan kaca saat hover ---------- */
+:root[data-theme="light"] table{color:var(--tx)}
+:root[data-theme="light"] th{color:var(--dim)}
+:root[data-theme="light"] tbody tr{border-top:1px solid rgba(15,17,19,.07)}
+:root[data-theme="light"] tr.click:hover td{background:rgba(255,255,255,.62)}
+:root[data-theme="light"] .tw-scroll thead th{background:rgba(255,255,255,.7)}
+
+/* ---------- komponen baru (Command Center, Confluence, Catatan, Papan klaster) ---------- */
+:root[data-theme="light"] .cc-card,:root[data-theme="light"] .cf-card,:root[data-theme="light"] .cb-card{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.88);box-shadow:inset 0 1px 0 #fff,0 10px 24px -18px rgba(40,44,50,.4)}
+:root[data-theme="light"] .cc-card:hover{border-color:rgba(255,255,255,1);background:rgba(255,255,255,.7)}
+:root[data-theme="light"] .cc-card.sev-info:before{background:#8a9099}
+:root[data-theme="light"] .cc-card.sev-info .cc-sev{color:var(--mut)}
+:root[data-theme="light"] .cf-bar,:root[data-theme="light"] .cf-fb,:root[data-theme="light"] .cb-bar{background:rgba(15,17,19,.08)}
+:root[data-theme="light"] .tip:hover::after{background:#fff}
+
+@media (prefers-reduced-transparency:reduce){:root[data-theme="light"] :is(.card,.ws-p,.side,.ws-menu){background:#f7f8f9;-webkit-backdrop-filter:none;backdrop-filter:none}}

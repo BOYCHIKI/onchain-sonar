@@ -46,7 +46,7 @@ def markup(app, ev, lang="en"):
         if mint:
             rows.append([_url("DexScreener", f"https://dexscreener.com/solana/{mint}"), _url("Solscan", explorer(101, "token", mint))])
     elif kind in ("DEV", "SIGNAL"):
-        if kind == "SIGNAL" and d.get("source") not in ("meme_new", "gmgn_cluster"):
+        if kind == "SIGNAL" and d.get("source") not in ("meme_new", "meme_spike", "gmgn_cluster"):
             return None
         cid = str(d.get("chain") or "")
         contract = d.get("mint") or d.get("contract")

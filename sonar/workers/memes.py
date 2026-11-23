@@ -4,6 +4,7 @@ berakhir rug, jadi tanda risiko adalah filter, BUKAN sinyal beli, dan bukan sara
 import logging
 import time
 
+from ..analysis import outcomes, spikes
 from ..clients.geckoterminal import NETWORKS
 from .base import Worker
 from .dev import retry_autotokens
@@ -70,6 +71,7 @@ def process_memes(app, now=None):
     if nets and fails == len(nets):
         raise RuntimeError("semua jaringan GeckoTerminal gagal")
     _signals(app, touched, cfg, now)
+    _spikes(app, touched, cfg, now)
     _auto_scan(app, cfg)
     retry_autotokens(app, now)
     db.exec("DELETE FROM meme_pools WHERE first_seen<?", (now - float(cfg.get("keep_days", 7)) * 86400,))
@@ -95,7 +97,29 @@ def _signals(app, touched, cfg, now):
                        "network": p["network"], "symbol": p["symbol"]},
             "dedupe_key": f"meme:{p['chain_id']}:{p['token']}"})
         app.db.exec("UPDATE meme_pools SET signaled=1 WHERE chain_id=? AND token=?", (p["chain_id"], p["token"]))
-        _ = sid
+        outcomes.record(app.db, sid, p, flags, "rendah" if ({"no_sells", "fdv_high", "fake_liq"} & set(flags)) else "sedang", int(now))
+
+
+def _spikes(app, touched, cfg, now):
+    """Alarm lonjakan: bandingkan dengan snapshot beberapa menit lalu, lalu simpan snapshot sekarang."""
+    hour = int(now // 3600)
+    for p in touched:
+        flags = risk_flags(p, now)
+        spike = spikes.detect(app.db, p, cfg, now, flags)
+        if spike:
+            slug = DEXS_SLUG.get(p["network"], p["network"])
+            conf = "rendah" if ({"fdv_high"} & set(flags)) else "sedang"
+            sid = emit_signal(app, {
+                "source": "meme_spike", "ticker": p["symbol"], "name": p["name"], "contract": p["token"], "chain": str(p["chain_id"]),
+                "confidence": conf, "ts": int(now), "url": f"https://dexscreener.com/{slug}/{p['pool']}",
+                "title": f"Lonjakan aktivitas {p['symbol']} ({p['network']}): transaksi 1 jam {spike['before']} → {spike['after']} "
+                         f"({spike['ratio']}×) dalam {spike['minutes']} menit, beli {p['buys_h1']} / jual {p['sells_h1']}",
+                "detail": {"pool": p["pool"], "flags": flags, "liquidity": p["liquidity"], "fdv": p["fdv"], "buys": p["buys_h1"], "sells": p["sells_h1"],
+                           "network": p["network"], "symbol": p["symbol"], "spike": spike},
+                "dedupe_key": f"spike:{p['chain_id']}:{p['token']}:{hour}"})
+            outcomes.record(app.db, sid, p, flags, conf, int(now), kind="spike")
+        spikes.snapshot(app.db, p, now)
+    spikes.prune(app.db, now)
 
 
 def _auto_scan(app, cfg):
@@ -127,3 +151,14 @@ class MemeWorker(Worker):
 
     def tick(self):
         process_memes(self.app)
+
+
+class MemeOutcomeWorker(Worker):
+    """Mengukur ulang harga sinyal meme pada +1j/+6j/+24j untuk statistik hasil."""
+    name_id = "meme-outcome"
+
+    def interval(self):
+        return 300
+
+    def tick(self):
+        outcomes.process(self.app)

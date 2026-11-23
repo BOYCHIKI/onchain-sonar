@@ -73,10 +73,37 @@ const ICON = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
 };
 const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
-const NAV = [["beranda", "home"], ["paus", "whale"], ["sinyal", "signal"], ["pembeli", "buyers"], ["bedah", "scan"], ["intel", "intel"], ["terminal", "terminal"], ["meme", "meme"], ["solana", "sol"], ["backtest", "chart"], ["pengaturan", "gear"]];
+/* Pop-up di atas halaman (dialog bawaan: Esc/klik latar menutup) */
+function popup(titleHtml, bodyHtml) {
+  document.querySelector("dialog.pop")?.remove();
+  const d = document.createElement("dialog"); d.className = "pop";
+  d.innerHTML = `<div class="pop-h"><h2>${titleHtml}</h2><button type="button" class="pop-x" aria-label="Close">&times;</button></div><div class="pop-b">${bodyHtml}</div>`;
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".pop-x")) d.close(); });
+  d.addEventListener("close", () => d.remove());
+  document.body.appendChild(d); d.showModal();
+  return d;
+}
+const HOME_DATA = {};
+/* Pelacak narasi: panel ringkas di Home; pencet panel -> lembar gaya iOS berisi semua narasi, pilih satu -> rincian koinnya (bisa kembali) */
+async function narrFill(b) {
+  if (!b.firstChild) b.innerHTML = `<div class="empty">…</div>`;
+  try {
+    const d = await api("/api/narratives");
+    b._nr = d.narratives;
+    if (!b._nrClick) { b._nrClick = true; b.addEventListener("click", () => sheetNarr(b._nr)); b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sheetNarr(b._nr); } }); b.tabIndex = 0; b.setAttribute("role", "button"); b.classList.add("nr-open"); }
+    const top = d.narratives.slice(0, 3);
+    b.innerHTML = `<div class="nr-sum">${top.map(r => `<div class="nr-c"><span>${esc(r.name)}</span><b class="mono ${r.chg24 >= 0 ? "pos" : "neg"}">${pct(r.chg24)}</b></div>`).join("")}<div class="nr-all">${T("nr.all", d.narratives.length)} <i>›</i></div></div>`;
+  } catch (e) { b.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+const NAV = [["beranda", "home"], ["paus", "whale"], ["sinyal", "signal"], ["intel", "intel"], ["terminal", "terminal"]];
+const NAV_MORE = [["pembeli", "buyers"], ["bedah", "scan"], ["meme", "meme"], ["solana", "sol"], ["backtest", "chart"]];   // menu ringkas: lima utama + "Lainnya"
+const NAV_END = [["pengaturan", "gear"]];
+const navLink = ([k, i]) => `<a href="#/${k}" data-k="${k}">${ico(i)}<span>${T("nav." + k)}</span></a>`;
 function applyStatic() {
   document.documentElement.lang = LANG;
-  $("#nav").innerHTML = NAV.map(([k, i]) => `<a href="#/${k}" data-k="${k}">${ico(i)}<span>${T("nav." + k)}</span></a>`).join("") +
+  const hh = (location.hash || "#/beranda").split("?")[0], moreOpen = NAV_MORE.some(([k]) => hh.startsWith("#/" + k));
+  $("#nav").innerHTML = NAV.map(navLink).join("") + `<details class="nav-more"${moreOpen ? " open" : ""}><summary>${T("nav.more")}</summary>${NAV_MORE.map(navLink).join("")}</details>` + NAV_END.map(navLink).join("") +
     `<div class="switches"><div class="lang" role="group" aria-label="Language"><button data-l="id" class="${LANG === "id" ? "on" : ""}">ID</button><button data-l="en" class="${LANG === "en" ? "on" : ""}">EN</button></div>
     <div class="lang" role="group" aria-label="${T("theme.label")}"><button data-th="dark" title="${T("theme.dark")}" class="${THEME === "dark" ? "on" : ""}">☾</button><button data-th="light" title="${T("theme.light")}" class="${THEME === "light" ? "on" : ""}">☀</button></div></div>`;
   $("#nav").querySelectorAll("[data-l]").forEach(b => b.onclick = () => setLang(b.dataset.l));
@@ -161,6 +188,7 @@ async function pgBeranda() {
     const tiles = [[T("home.watched"), s.watched, T("home.bots", s.bots)], [T("home.value"), usd(s.account_value), "≈ " + idr(s.account_value)],
       [T("home.openpos"), s.open_positions, T("home.notional", usd(s.open_notional))], [T("home.ev24"), s.events_24h, T("home.ev24s")], [T("home.sig24"), s.signals_24h, T("home.sig24s")]];
     cache.tiles = `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join("")}</div>`;
+    HOME_DATA.cmd = cmd; HOME_DATA.conf = conf; HOME_DATA.risky = risky.results.slice(0, 8);
     cache.cmd = cmd ? commandBody(cmd) : `<div class="empty">—</div>`;
     cache.conf = conf ? confluenceBody(conf) : `<div class="empty">—</div>`;
     cache.heat = heat ? heatBody(heat) : `<div class="empty">—</div>`;
@@ -169,11 +197,16 @@ async function pgBeranda() {
     cache.cons = consBars(d.consensus) + `<p class="muted" style="font-size:11.5px;margin:14px 0 0">${T("cons.note")}</p>`;
     if (first) {
       view.innerHTML = `<div class="head"><div><h1>${T("home.title")}</h1><p class="sub">${T("home.sub")}</p></div><span class="chip"><i class="dot"></i>${T("home.live")}</span></div><div id="ws_home"></div>`;
-      const mk = (id, title, size) => ({ id, title, size, render: b => { b.innerHTML = cache[id] || ""; } });
-      ws = workspace($("#ws_home"), "home", [mk("cmd", () => T("cc.title"), 12), mk("conf", () => T("cf.title"), 12), mk("tiles", () => T("home.stats"), 12), mk("heat", () => T("heat.title"), 6), mk("risky", () => T("home.risky"), 6),
-        mk("feed", () => T("home.feed"), 8), mk("cons", () => `${T("home.cons")} <span class="mono">${T("home.nobot")}</span>`, 4)]);
+      const mk = (id, title, size, hidden) => ({ id, title, size, hidden, render: b => { b.innerHTML = cache[id] || ""; } });
+      ws = workspace($("#ws_home"), "home", [mk("cmd", () => T("cc.title"), 12), mk("conf", () => T("cf.title"), 12), { id: "narr", size: 12, title: () => T("nr.title"), render: b => narrFill(b) }, mk("tiles", () => T("home.stats"), 12), mk("heat", () => T("heat.title"), 6, true), mk("risky", () => T("home.risky"), 6, true),
+        mk("feed", () => T("home.feed"), 8, true), mk("cons", () => `${T("home.cons")} <span class="mono">${T("home.nobot")}</span>`, 4, true)]);
+      $("#ws_home").addEventListener("click", e => {                 // pencet panel -> lembar daftar dulu, lalu rincian per item (gaya iOS)
+        if (e.target.closest(".ws-h")) return;
+        const id = e.target.closest(".ws-p")?.dataset.id, f = { cmd: () => sheetCmd(HOME_DATA.cmd), conf: () => sheetConf(HOME_DATA.conf), risky: () => sheetRisky(HOME_DATA.risky) }[id];
+        if (f && !document.body.classList.contains("cap")) { e.preventDefault(); e.stopPropagation(); f(); }
+      }, true);
       $("#ws_home").addEventListener("click", e => { const tr = e.target.closest("tr.click[data-h]"); if (tr) location.hash = tr.dataset.h; });
-    } else for (const id of Object.keys(cache)) ws.set(id, cache[id]);
+    } else { for (const id of Object.keys(cache)) ws.set(id, cache[id]); const nb = ws.body("narr"); if (nb) narrFill(nb); }
     lastTopId = topId;
   };
   await draw(true);
@@ -183,12 +216,15 @@ async function pgBeranda() {
 /* ---------- Paus ---------- */
 async function pgPaus() {
   const lbq = window._lbq || "";
-  const [{ whales }, { focus }, lbl] = await Promise.all([api("/api/whales"), api("/api/focus"), api("/api/labels?q=" + encodeURIComponent(lbq))]);
+  const [{ whales }, { focus }, lbl, ntl] = await Promise.all([api("/api/whales"), api("/api/focus"), api("/api/labels?q=" + encodeURIComponent(lbq)), api("/api/notes?kind=wallet").catch(() => ({ notes: [] }))]);
+  const nmap = new Map(ntl.notes.map(n => [n.subject.toLowerCase(), n])), alltags = [...new Set(ntl.notes.flatMap(n => n.tags))].sort(), wtag = window._wtag || "";
   const fset = new Set(focus.map(f => f.address.toLowerCase()));
   const hide = localStorage.hideBots === "1";
-  const rows = whales.filter(w => !(hide && w.is_bot));
+  const rows = whales.filter(w => !(hide && w.is_bot) && (!wtag || (nmap.get(w.address.toLowerCase()) || { tags: [] }).tags.includes(wtag)));
   view.innerHTML = `<div class="head"><div><h1>${T("wh.title")}</h1><p class="sub">${T("wh.sub", whales.length)}</p></div>
-    <label class="toggle"><input type="checkbox" id="hb" ${hide ? "checked" : ""}> ${T("wh.hide")}</label></div>
+    <div class="row" style="align-items:center"><select id="wt" style="max-width:170px"><option value="">${T("nt.alltags")}</option>${alltags.map(t => `<option value="${esc(t)}" ${t === wtag ? "selected" : ""}>#${esc(t)}</option>`).join("")}</select>
+      <a class="btn ghost sm" href="/api/export/wallets?fmt=csv" download>${T("nt.csv")}</a><a class="btn ghost sm" href="/api/export/wallets?fmt=md" download>${T("nt.md")}</a>
+      <label class="toggle"><input type="checkbox" id="hb" ${hide ? "checked" : ""}> ${T("wh.hide")}</label></div></div>
     <div class="card" style="margin-bottom:16px"><h2>${T("lb.title")} <span class="mono">${lbl.total}</span></h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("lb.sub")}</p>
     <textarea id="lb_t" class="mono" rows="3" placeholder="0xabc…, Wintermute, mm&#10;So1ana…, Some Fund, fund"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn" id="lb_imp">${T("lb.import")}</button><input id="lb_q" placeholder="${T("lb.search")}" value="${esc(lbq)}"></div>
@@ -196,14 +232,15 @@ async function pgPaus() {
     <div class="card" style="margin-bottom:16px"><h2>${T("fc.title")} <span class="mono">${focus.length}</span></h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("fc.sub")}</p>
     <form id="fcf" class="row"><div style="flex:3 1 320px"><input class="mono" id="fc_a" placeholder="0x… / Solana address" required></div><div><input id="fc_l" placeholder="${T("fc.label")}"></div><button class="btn" type="submit">${T("fc.add")}</button></form>
     <div class="chips" style="margin-top:10px">${focus.map(f => `<span class="badge b-done">⭐ ${esc(f.label || short(f.address, 5))} <span class="muted">${f.kind === "s" ? "SOL" : "HL"}</span> <a href="#" data-fr="${f.address}" title="${T("fc.rm")}">✕</a></span>`).join("") || `<span class="muted">${T("fc.empty")}</span>`}</div></div>
-    <div class="card"><div class="tw"><table><thead><tr><th>${T("wh.wallet")}</th><th class="r">${T("wh.value")}</th><th class="r">${T("wh.wk")}</th><th class="r">${T("wh.mo")}</th><th class="r">${T("wh.pos")}</th><th>${T("wh.top")}</th><th title="${esc(T("wh.scoretip"))}">${T("wh.score")}</th><th>${T("wh.status")}</th></tr></thead><tbody>
+    <div class="card"><div class="tw"><table><thead><tr><th>${T("wh.wallet")}</th><th class="r">${T("wh.value")}</th><th class="r">${T("wh.wk")}</th><th class="r">${T("wh.mo")}</th><th class="r">${T("wh.pos")}</th><th>${T("wh.top")}</th><th title="${esc(T("wh.scoretip"))}">${T("wh.score")}</th><th>${T("wh.status")}</th><th>${T("nt.col")}</th></tr></thead><tbody>
     ${rows.map(w => `<tr class="click" data-a="${w.address}"><td><b>${fset.has(w.address.toLowerCase()) ? "⭐ " : ""}${esc(nameOf(w))}</b><div class="addr">${short(w.address, 5)}</div></td><td class="r">${money(w.account_value)}</td>
     <td class="r ${pnlc(w.week_pnl)}">${money(w.week_pnl)}</td><td class="r ${pnlc(w.month_pnl)}">${money(w.month_pnl)}</td>
     <td class="r mono">${w.n_positions}<div class="muted" style="font-size:11px">${usd(w.notional)}</div></td>
     <td><div class="chips">${w.top_positions.map(p => `<span class="badge b-${p.side}">${esc(p.coin)}</span>`).join("")}</div></td>
-    <td>${gradeBadge(w.quality)}</td><td>${w.is_bot ? `<span class="badge b-bot" title="${esc(w.bot_reason)}">bot/MM</span>` : `<span class="badge b-done">${T("wh.human")}</span>`}${w.source === "manual" ? ` <span class="badge b-rendah">${T("wh.manual")}</span>` : ""}</td></tr>`).join("") || `<tr><td colspan="8"><div class="empty">${T("wh.empty")}</div></td></tr>`}
+    <td>${gradeBadge(w.quality)}</td><td>${w.is_bot ? `<span class="badge b-bot" title="${esc(w.bot_reason)}">bot/MM</span>` : `<span class="badge b-done">${T("wh.human")}</span>`}${w.source === "manual" ? ` <span class="badge b-rendah">${T("wh.manual")}</span>` : ""}</td><td>${noteBadge(nmap.get(w.address.toLowerCase()))}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${T("wh.empty")}</div></td></tr>`}
     </tbody></table></div></div>`;
   $("#hb").onchange = e => { localStorage.hideBots = e.target.checked ? "1" : "0"; pgPaus(); };
+  $("#wt").onchange = e => { window._wtag = e.target.value; pgPaus(); };
   $("#lb_imp").onclick = async () => { try { const r = await api("/api/labels/import", { method: "POST", body: { text: $("#lb_t").value } }); toast(T("lb.done", r.added, r.skipped), r.added === 0); pgPaus(); } catch (x) { toast(x.message, true); } };
   $("#lb_q").onchange = e => { window._lbq = e.target.value.trim(); pgPaus(); };
   view.querySelectorAll("[data-lr]").forEach(a => a.onclick = async e => { e.preventDefault(); await api("/api/labels/" + a.dataset.lr, { method: "DELETE" }); pgPaus(); });
@@ -222,11 +259,13 @@ async function pgPausDetail(addr) {
     <div class="card tile"><div class="k">${T("wd.all")}</div><div class="v ${pnlc(w.alltime_pnl)}">${usd(w.alltime_pnl)}</div><div class="s">≈ ${idr(w.alltime_pnl)}</div></div>
     <div class="card tile"><div class="k">${T("wd.vlm")}</div><div class="v">${usd(w.month_vlm)}</div><div class="s">≈ ${idr(w.month_vlm)}</div></div></div>
     ${qualityCard(d.quality)}
+    <div id="nt_box" style="margin-top:16px"></div>
     <div class="card glow" style="margin-top:16px"><h2>${T("wd.hist")} <span class="mono ${pnlc(delta)}">${delta >= 0 ? "+" : ""}${usd(delta)}</span></h2>${sparkline(s)}</div>
     <div class="card" style="margin-top:16px"><h2>${T("wd.open")} <span class="mono">${d.positions.length}</span></h2><div class="tw"><table><thead><tr><th>${T("wd.coin")}</th><th>${T("wd.side")}</th><th class="r">${T("wd.size")}</th><th class="r">Notional</th><th class="r">Entry</th><th class="r">Lev</th><th class="r">${T("wd.liq")}</th><th class="r">uPnL</th></tr></thead><tbody>
     ${d.positions.map(p => `<tr><td>${tkLogo("hl", p.coin, p.coin, 18)}<b class="mono">${esc(p.coin)}</b></td><td><span class="badge b-${p.side}">${p.side}</span></td><td class="r num">${num(Math.abs(p.szi))}</td><td class="r">${money(p.position_value)}</td><td class="r num">${px(p.entry_px)}</td><td class="r num">${num(p.leverage, 2)}x <span class="muted">${esc(p.lev_type)}</span></td><td class="r num">${px(p.liq_px)}</td><td class="r ${pnlc(p.upnl)}">${money(p.upnl)}</td></tr>`).join("") || `<tr><td colspan="8"><div class="empty">${T("wd.nopos")}</div></td></tr>`}</tbody></table></div></div>
     <div class="card" style="margin-top:16px"><h2>${T("wd.events")}</h2><div class="feed">${d.events.length ? d.events.map(e => evRow(e)).join("") : `<div class="empty">${T("wd.noev")}</div>`}</div></div>`;
   $("#cp").onclick = () => navigator.clipboard?.writeText(w.address).then(() => toast(T("wd.copied")));
+  notesCard($("#nt_box"), "wallet", w.address);
 }
 
 function qualityCard(q) {
@@ -247,17 +286,29 @@ function qualityCard(q) {
     <p class="muted" style="font-size:11.5px;margin:10px 0 0">${dt.dd_source ? T("q.src." + dt.dd_source) + ". " : ""}${T("q.note")}</p></div>`;
 }
 
+/* Hasil sinyal meme: harga diukur ulang +1j/+6j/+24j; sel baru bermakna bila sampel cukup */
+function outcomesBody(d) {
+  if (!d.tracked) return `<div class="empty">${T("oc.none")}</div>`;
+  const G = [["all", T("oc.all")], ["clean", T("oc.clean")], ["flagged", T("oc.flagged")], ["spike", T("oc.spike")], ["sedang", T("oc.med")], ["rendah", T("oc.low")]];
+  const cell = st => !st || !st.n ? `<td class="muted">—</td>` : st.n < d.min_sample ? `<td class="muted" title="${T("oc.few", st.n)}">n=${st.n}</td>`
+    : `<td><b class="mono ${st.up_pct >= 50 ? "pos" : "neg"}">${st.up_pct}%</b> <span class="muted mono">${T("oc.up")}</span><div class="muted mono" style="font-size:11.5px">${T("oc.med2")} ${pct(st.median, 1)} · ${T("oc.rug")} ${st.rug_pct}%</div></td>`;
+  return `<p class="muted" style="margin:0 0 10px">${T("oc.tracked", d.tracked)}</p><div class="tw"><table><thead><tr><th></th><th>+1h</th><th>+6h</th><th>+24h</th></tr></thead><tbody>${G.map(([k, l]) => `<tr><td><b>${l}</b></td>${["1", "6", "24"].map(h => cell(d.groups[k][h])).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:11.5px;margin:10px 0 0">${T("oc.note", d.min_sample)}</p>`;
+}
+
 /* ---------- Sinyal ---------- */
 const srcLbl = x => I18N[LANG]["src." + x] || x, confLbl = x => I18N[LANG]["conf." + x] || x;
 async function pgSinyal() {
   const { signals } = await api("/api/signals");
   view.innerHTML = `<div class="head"><div><h1>${T("sig.title")}</h1><p class="sub">${T("sig.sub")}</p></div></div>
+  <div class="card" id="oc_card"><h2>${T("oc.title")}</h2><div id="oc_body" class="muted">…</div></div>
   <div class="card glow">${signals.length ? signals.map(s => {
     const evm = s.contract && /^0x[0-9a-f]{40}$/i.test(s.contract) && /^\d+$/.test(s.chain || "");
     return `<div class="sig"><div><span class="tk">${esc(s.ticker || "?")}</span> <span class="muted">${esc(s.name || "")}</span> <span class="badge b-${esc(s.confidence)}">${T("sig.conf")} ${esc(confLbl(s.confidence))}</span>
     <div class="ttl">${esc(s.title)}</div><div class="ct">${esc(srcLbl(s.source))} · ${T("sig.ago", ago(s.ts))}${s.chain ? " · " + T("sig.chain") + " " + esc(CHAINS[s.chain] || s.chain) : ""}${s.contract ? "<br>" + esc(s.contract) : ""}</div>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px">${T("sig.open")}</a>` : ""}</div>
     <div>${evm ? `<button class="btn sm" data-add="${esc(s.contract)}" data-chain="${esc(s.chain)}">${T("sig.find")}</button>` : s.chain === "101" && s.contract ? `<button class="btn sm" data-sol="${esc(s.contract)}">${T("sol.scan")}</button>` : ""}</div></div>`;
   }).join("") : `<div class="empty">${T("sig.empty")}</div>`}</div>`;
+  api("/api/meme/outcomes").then(d => { const b = $("#oc_body"); if (b) b.innerHTML = outcomesBody(d); }).catch(() => { const b = $("#oc_body"); if (b) b.textContent = "—"; });
   view.querySelectorAll("[data-sol]").forEach(b => b.onclick = async () => {
     try { await api("/api/sol/tokens", { method: "POST", body: { mint: b.dataset.sol } }); location.hash = "#/solana/" + b.dataset.sol; } catch (e) { toast(e.message, true); }
   });

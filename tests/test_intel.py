@@ -252,3 +252,22 @@ class IntelApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LegacyEscapeTests(unittest.TestCase):
+    def test_html_entities_in_stored_names_are_cleaned_on_open(self):
+        import os
+        import tempfile
+
+        from sonar.db import DB
+        path = os.path.join(tempfile.mkdtemp(), "t.db")
+        d = DB(path)
+        d.exec("INSERT INTO sol_tokens(mint,status,added_at,auto,symbol,name) VALUES('m1','done',1,0,'M&amp;F','MACCA &amp; FRIENDS')")
+        d.add_signal({"source": "t", "ticker": "A&amp;B", "name": "X &amp; Y", "title": "T &amp; U", "dedupe_key": "k1"})
+        d.conn.close()
+        d2 = DB(path)
+        r = d2.one("SELECT symbol,name FROM sol_tokens WHERE mint='m1'")
+        self.assertEqual((r["symbol"], r["name"]), ("M&F", "MACCA & FRIENDS"))
+        sg = d2.one("SELECT ticker,name,title FROM signals WHERE dedupe_key='k1'")
+        self.assertEqual((sg["ticker"], sg["name"], sg["title"]), ("A&B", "X & Y", "T & U"))
+        d2.conn.close()
