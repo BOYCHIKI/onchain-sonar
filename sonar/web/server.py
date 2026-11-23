@@ -6,6 +6,13 @@ import os
 import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class SonarServer(ThreadingHTTPServer):
+    # Antrean koneksi bawaan hanya 5: browser membuka belasan koneksi sekaligus untuk memuat halaman, dan di Windows kelebihannya
+    # ditolak (ERR_CONNECTION_REFUSED) sehingga skrip gagal dimuat dan halaman tampak kosong.
+    request_queue_size = 128
+    daemon_threads = True
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import services as svc
@@ -610,7 +617,7 @@ def make_handler(app):
 def serve(app, host=None, port=None, block=True):
     host = host or app.cfg.get("host", "127.0.0.1")
     port = port if port is not None else app.cfg.get("port", 8787)
-    httpd = ThreadingHTTPServer((host, port), make_handler(app))
+    httpd = SonarServer((host, port), make_handler(app))
     httpd.daemon_threads = True
     if block:
         httpd.serve_forever()

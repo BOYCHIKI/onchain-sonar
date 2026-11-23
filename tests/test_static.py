@@ -46,6 +46,10 @@ class StaticAssetTests(unittest.TestCase):
             if keys:
                 self.assertEqual(keys.get("id"), keys.get("en"), f)
 
+    def test_server_accepts_bursts_of_connections(self):
+        from sonar.web.server import SonarServer
+        self.assertGreaterEqual(SonarServer.request_queue_size, 64)        # bawaan 5 membuat halaman kosong saat banyak berkas dimuat bersamaan
+
 
 if __name__ == "__main__":
     unittest.main()

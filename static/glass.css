@@ -223,3 +223,7 @@ dialog.sheet.single .sh-det{transform:none;transition:none}
 button.sh-act{width:100%;border:0;font:inherit;font-weight:600;cursor:pointer}
 .sh-link{display:block;margin:12px 0 0;text-align:center;color:#0a84ff;font-weight:600;text-decoration:none}
 .sh-k .badge{font-size:11px}
+dialog.sheet button:focus:not(:focus-visible){outline:none}
+dialog.sheet .sh-back:focus-visible{outline:2px solid #0a84ff;border-radius:8px}
+dialog.sheet:focus,dialog.sheet:focus-visible{outline:none}
+dialog.sheet .sh-x:focus,dialog.sheet .sh-x:focus-visible{outline:none}

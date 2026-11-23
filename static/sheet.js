@@ -7,12 +7,12 @@ Object.assign(I18N.en, { "sh.back": "Back", "sh.open": "Open", "sh.all": "See al
 function openSheet(cfg) {
   document.querySelector("dialog.sheet")?.remove();
   const d = document.createElement("dialog"); d.className = "sheet";
-  const rowHtml = (r, attr) => `<button type="button" class="sh-r" ${attr}><span class="sh-n"><b class="sh-coin">${r.icon || ""}${r.title}</b>${r.sub ? `<small>${r.sub}</small>` : ""}</span>${r.right ? `<span class="sh-p mono ${r.cls || ""}">${r.right}</span>` : ""}<i class="sh-ch">›</i></button>`;
+  const rowHtml = (r, attr) => `<button type="button" class="sh-r" ${attr}><span class="sh-n"><b class="sh-coin">${r.icon || ""}${r.title}</b>${r.sub ? `<small>${r.sub}</small>` : ""}</span>${r.right ? `<span class="sh-p mono ${r.cls || ""}">${r.right}</span>` : ""}${attr.includes("data-i") || attr.includes("data-l=") && r.href ? `<i class="sh-ch">›</i>` : ""}</button>`;
   d.innerHTML = `<div class="sh-bar"><button type="button" class="sh-back" aria-label="${T("sh.back")}">‹ ${esc(cfg.backLabel || cfg.title)}</button><button type="button" class="sh-x" aria-label="Close">&times;</button></div>
     <div class="sh-stack"><section class="sh-v sh-list"><h1 class="sh-t">${cfg.title}</h1><p class="sh-s">${cfg.sub || T("sh.pick")}</p><div class="sh-g">${cfg.rows.map(r => rowHtml(r, `data-i="${esc(String(r.id))}"`)).join("")}</div>${cfg.note ? `<p class="sh-f">${cfg.note}</p>` : ""}</section>
     <section class="sh-v sh-det" aria-hidden="true"></section></div>`;
   if (cfg.single) d.classList.add("single", "in-detail");
-  document.body.appendChild(d); d.showModal();
+  document.body.appendChild(d); d.showModal(); d.querySelector(".sh-x").focus({ preventScroll: true });
   const det = d.querySelector(".sh-det"); let links = [], btns = [];
   const stagger = root => root.querySelectorAll(".sh-r").forEach((r, i) => r.style.setProperty("--i", i));   // muncul satu per satu
   stagger(d.querySelector(".sh-list"));
@@ -84,7 +84,7 @@ function sheetConf(d) {
       const s = d.scores.find(x => x.coin === row.id);
       return {
         title: `${esc(s.coin)} <span class="mono ${shCol(s.bias)}">${shSgn(s.bias)}</span>`,
-        kpis: [[T("cf." + s.label), shSgn(s.bias)], [T("cf.conv", s.conviction).split(" ")[0], s.conviction + "%"], ["%", s.coverage + "%"]],
+        kpis: [[T("cf." + s.label), shSgn(s.bias)], [T("cf.conv", s.conviction).split(" ")[0], s.conviction + "%"], [LANG === "id" ? "Data tersedia" : "Data coverage", s.coverage + "%"]],
         rows: s.factors.map(f => ({ title: esc(T("cf.f." + f.id, fv(f), f.n || "")), right: shSgn(Math.round(f.s * 100)), cls: shCol(f.s) })),
         action: { label: T("sh.open"), href: "#/terminal/" + encodeURIComponent(s.coin) },
       };
@@ -147,3 +147,18 @@ document.addEventListener("click", e => {
   else if (ev) { e.preventDefault(); e.stopPropagation(); sheetFromEl(ev); }
   else if (pn) { e.preventDefault(); e.stopPropagation(); sheetFromPanel(pn); }
 }, true);
+
+/* Mode tangkapan layar harian: ?sheet=narr|cmd|conf|risky|sig|whale [&item=N] membuka lembar otomatis (dipakai tools/daily-shots.ps1) */
+(() => {
+  const q = new URLSearchParams(location.search), kind = q.get("sheet"); if (!kind) return;
+  const target = { narr: '[data-id="narr"] .ws-b', cmd: '.ws-p[data-id="cmd"] .cc-card', conf: '.ws-p[data-id="conf"] .cf-card summary', risky: '.ws-p[data-id="risky"] tr.click', sig: "#view .sig .ttl", whale: "#view tr.click td" }[kind];
+  if (!target) return;
+  let tries = 0;
+  const go = () => {
+    const el = document.querySelector(target);
+    if (!el) { if (++tries < 60) setTimeout(go, 500); return; }
+    el.click();
+    if (q.has("item") && ["narr", "cmd", "conf", "risky"].includes(kind)) setTimeout(() => document.querySelectorAll("dialog.sheet .sh-list .sh-r")[+q.get("item")]?.click(), 900);
+  };
+  setTimeout(go, 1500);
+})();
