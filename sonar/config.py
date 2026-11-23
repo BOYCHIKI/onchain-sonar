@@ -73,6 +73,8 @@ DEFAULTS = {
     "terminal": {                               # halaman Terminal (Hyperliquid): perekam order book + OI
         "enabled": True, "heat_coins": ["BTC", "ETH", "SOL", "HYPE"], "heat_days": 3, "oi_top": 20, "n_sig_figs": 3,
     },
+    "backup": {"enabled": True, "dir": "backups", "keep": 7, "hour": 4},     # backup DB harian (.db.gz); ganti dir ke drive lain/OneDrive untuk perlindungan nyata
+    "health": {"enabled": True, "offline_gap_min": 5, "worker_fails": 5, "renotify_hours": 6},   # kabar Telegram: Sonar sempat mati / worker terus gagal
     "market_alerts": {                          # alert Telegram: harga, funding, OI, klaster likuidasi paus (butuh Telegram aktif)
         "enabled": True, "coins": ["BTC", "ETH", "SOL", "HYPE"], "price_move_pct": 5, "hour_move_pct": 3, "funding_apr": 100,
         "oi_change_pct": 8, "liq_near_pct": 5, "liq_min_usd": 5_000_000, "cooldown_min": 240, "max_per_cycle": 4, "silent": False,

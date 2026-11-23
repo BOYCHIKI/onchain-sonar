@@ -77,6 +77,7 @@ MIGRATIONS = {"meme_pools": {"image": "TEXT"}, "sol_tokens": {"bundle": "TEXT DE
 
 class DB:
     def __init__(self, path=":memory:"):
+        self.path = path
         self.conn = sqlite3.connect(path, check_same_thread=False, timeout=30)
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.RLock()

@@ -9,6 +9,7 @@ from .hl_listing import HLListingWorker
 from .hl_quality import HLOutcomeWorker, HLQualityWorker
 from .market_alerts import MarketAlertWorker
 from .memes import MemeWorker
+from .ops import BackupWorker, HealthWorker
 from .solana import SolScanWorker, SolTrackWorker
 from .intel import IntelWorker
 from .labels import LabelWorker
@@ -42,6 +43,10 @@ def build_workers(app):
         ws += [DevWorker(app), DevWatchWorker(app)]
     if on.get("alerts"):
         ws += [AlertWorker(app), TelegramPollWorker(app), LabelWorker(app), IntelWorker(app)]
+    if on.get("backup", True):
+        ws.append(BackupWorker(app))
+    if on.get("health", True):
+        ws.append(HealthWorker(app))
     if on.get("hyperliquid") and on.get("terminal", True):
         ws.append(TerminalWorker(app))
     if on.get("hyperliquid") and on.get("alerts") and on.get("market_alerts", True):

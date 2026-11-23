@@ -10,5 +10,6 @@ if not exist config.json (
     echo config.json dibuat dari contoh. Isi token Telegram dulu bila perlu.
   )
 )
-where py >nul 2>nul && (py -3 sonar.py %*) || (python sonar.py %*)
+where py >nul 2>nul
+if %errorlevel%==0 (py -3 sonar.py %*) else (python sonar.py %*)
 pause

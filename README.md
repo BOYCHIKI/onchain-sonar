@@ -150,6 +150,12 @@ loginctl enable-linger "$USER"          # tetap jalan setelah logout
 journalctl --user -u onchain-sonar -f      # lihat log
 ```
 
+### Windows: jalan otomatis, backup, dan pemantauan kesehatan
+- **Auto-start:** `powershell -ExecutionPolicy Bypass -File tools\install-autostart.ps1` memasang tugas terjadwal `OnchainSonar` (saat login, tersembunyi, dinyalakan ulang bila crash; tanpa hak admin). Cabut dengan `tools\uninstall-autostart.ps1`. Log berputar di `logs\sonar.log` (5 MB x 3).
+- **Backup:** worker `backup` membuat salinan `backups\sonar-YYYYMMDD-HHMM.db.gz` sekali sehari (setelah jam `backup.hour`, menyimpan `backup.keep` terbaru), diperiksa dengan `quick_check`. Manual: `python sonar.py --backup`. `config.json` (berisi key) tidak ikut dibackup. Untuk perlindungan dari kerusakan disk, arahkan `backup.dir` ke drive lain.
+- **Kesehatan:** worker `health` mengirim Telegram bila Sonar sempat mati lebih dari `health.offline_gap_min` menit (dikabarkan setelah hidup lagi, bukan saat mati) dan bila sebuah worker gagal `health.worker_fails` kali beruntun.
+- **Satu instance:** menjalankan Sonar kedua saat yang pertama hidup akan keluar dengan tenang (mencegah alert ganda dan Telegram "409 Conflict").
+
 ### Tes
 
 ```bash
