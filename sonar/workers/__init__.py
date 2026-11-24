@@ -1,5 +1,6 @@
 from .alerts import AlertWorker
 from .birdeye import BirdeyeWorker
+from .evmwatch import EvmWatchWorker
 from .github import GitHubWorker, MMWorker
 from .gmgn import GmgnWorker
 from .dev import DevWatchWorker, DevWorker
@@ -8,6 +9,7 @@ from .hl import HLLeaderboardWorker, HLPollWorker
 from .hl_listing import HLListingWorker
 from .hl_quality import HLOutcomeWorker, HLQualityWorker
 from .market_alerts import MarketAlertWorker
+from .madeonsol import MadeOnSolWorker
 from .memes import MemeOutcomeWorker, MemeWorker
 from .ops import BackupWorker, HealthWorker
 from .solana import SolScanWorker, SolTrackWorker
@@ -37,6 +39,10 @@ def build_workers(app):
         ws.append(TokenWorker(app))
     if on.get("solana"):
         ws += [SolScanWorker(app), SolTrackWorker(app)]
+    if on.get("madeonsol", True):
+        ws.append(MadeOnSolWorker(app))
+    if on.get("evmwatch", True):
+        ws.append(EvmWatchWorker(app))
     if on.get("memes"):
         ws += [MemeWorker(app), MemeOutcomeWorker(app)]
     if on.get("dev"):

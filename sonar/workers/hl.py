@@ -2,6 +2,7 @@
 import logging
 import time
 
+from ..analysis import rank
 from ..analysis.backtest import record_entries
 from ..analysis.positions import diff_positions, looks_like_mm
 from ..texts import hl_title
@@ -12,6 +13,10 @@ log = logging.getLogger("sonar.hl")
 
 def apply_leaderboard(app, rows):
     thr = app.cfg.get("hyperliquid")
+    try:
+        rank.save_hl(app.db, rows, lambda r: looks_like_mm(r, thr))        # peringkat lintas platform: seluruh leaderboard, bukan hanya yang dipantau
+    except Exception as e:  # noqa: BLE001 - pelengkap; jangan ganggu penyaringan whale
+        log.info("simpan peringkat gagal: %s", e)
     ok = [r for r in rows
           if r["week_pnl"] >= thr["week_pnl_min"] and r["month_pnl"] > thr["month_pnl_min"]
           and r["account_value"] >= thr["account_value_min"]]

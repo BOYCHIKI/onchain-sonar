@@ -13,9 +13,9 @@ function sigTitle(e) {
   }
   if (LANG === "en" && d.source === "gmgn_cluster") return `Smart money cluster ${d.ticker}: ${d.wallets} wallets bought $${Number(d.total_usd).toLocaleString("en-US")} in ${d.minutes} min`;
   if (LANG === "en" && e.kind === "DEV" && d.pct != null) {
-    const verb = { DEV_SELL: "SOLD", DEV_SPLIT: "SPLIT across wallets", DEV_MOVE: "MOVED" }[e.type] || String(e.type || "MOVED").replace(/^DEV_/, "");
+    const verb = { SNIPER_EXIT: "sniper/bundle wallets EXITED", DEV_SELL: "SOLD", DEV_SPLIT: "SPLIT across wallets", DEV_MOVE: "MOVED" }[e.type] || String(e.type || "MOVED").replace(/^DEV_/, "");
     const left = d.left != null ? ` (remaining ${Number(d.left).toFixed(2)}%)` : "";
-    return `Dev ${verb} ${Number(d.pct).toFixed(2)}% of supply${left}${e.coin ? " · " + e.coin : ""}`;
+    return e.type === "SNIPER_EXIT" ? `Snipers/bundle ${e.coin || ""}: ${Number(d.pct).toFixed(2)}% of supply released${left}` : `Dev ${verb} ${Number(d.pct).toFixed(2)}% of supply${left}${e.coin ? " · " + e.coin : ""}`;
   }
   return t;
 }
@@ -96,7 +96,7 @@ async function narrFill(b) {
   } catch (e) { b.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
 
-const NAV = [["beranda", "home"], ["paus", "whale"], ["sinyal", "signal"], ["intel", "intel"], ["terminal", "terminal"]];
+const NAV = [["beranda", "home"], ["paus", "whale"], ["dompet", "buyers"], ["sinyal", "signal"], ["intel", "intel"], ["terminal", "terminal"]];
 const NAV_MORE = [["pembeli", "buyers"], ["bedah", "scan"], ["meme", "meme"], ["solana", "sol"], ["backtest", "chart"]];   // menu ringkas: lima utama + "Lainnya"
 const NAV_END = [["pengaturan", "gear"]];
 const navLink = ([k, i]) => `<a href="#/${k}" data-k="${k}">${ico(i)}<span>${T("nav." + k)}</span></a>`;
@@ -140,7 +140,7 @@ function sparkline(series, key = "account_value") {
 /* ---------- router ---------- */
 const routes = [
   [/^#\/beranda$/, pgBeranda], [/^#\/paus$/, pgPaus], [/^#\/paus\/(0x[0-9a-fA-F]{40})$/, pgPausDetail],
-  [/^#\/sinyal$/, pgSinyal], [/^#\/pembeli$/, pgPembeli], [/^#\/pembeli\/(\d+)$/, pgToken],
+  [/^#\/dompet$/, pgDompet], [/^#\/sinyal$/, pgSinyal], [/^#\/pembeli$/, pgPembeli], [/^#\/pembeli\/(\d+)$/, pgToken],
   [/^#\/bedah(?:\/(0x[0-9a-fA-F]{40})(?:\/(\d+))?)?$/, pgBedah], [/^#\/backtest$/, pgBacktest], [/^#\/terminal(?:\/([A-Za-z0-9:_-]+))?$/, pgTerminal], [/^#\/intel(?:\/([a-z0-9]+)\/([A-Za-z0-9]+))?$/, pgIntel], [/^#\/meme$/, pgMeme], [/^#\/solana(?:\/([1-9A-HJ-NP-Za-km-z]{32,44}))?$/, pgSolana], [/^#\/pengaturan$/, pgSettings],
 ];
 async function route() {
@@ -167,6 +167,7 @@ function evRow(e, isNew) {
   const w = e.label || e.display_name || short(e.address, 4);
   if (e.kind === "SIGNAL") return `<div class="ev ${isNew ? "new" : ""}"><span class="t">${ago(e.ts)}</span><span class="badge b-SIG">${T("ev.signal")}</span><div class="main">${evLogo(e)}<span class="sigtitle">${esc(sigTitle(e))}</span></div><span class="amt"><a href="#/sinyal">${T("ev.view")}</a></span></div>`;
   if (e.kind === "SOLW") return solTradeRow(e);
+  if (e.kind === "EVMW") return `<div class="ev ${isNew ? "new" : ""}"><span class="t">${ago(e.ts)}</span><span class="badge b-${e.type === "IN" ? "LONG" : "SHORT"}">${e.type}</span><div class="main">${evLogo({ kind: "EVMW", coin: e.coin, detail: e.detail })}<b>${esc(e.coin)}</b> <span class="muted">${esc(e.title)}</span></div><div class="amt muted mono">${num(e.size)}</div></div>`;
   if (e.kind === "DEV") return `<div class="ev ${isNew ? "new" : ""}"><span class="t">${ago(e.ts)}</span><span class="badge b-gD">${T("ev.dev")}</span><div class="main">${evLogo(e)}<span class="sigtitle">${esc(sigTitle(e))}</span></div><span class="amt"><a href="${e.detail.mint ? "#/solana/" + e.detail.mint : "#/pembeli/" + e.detail.token_id}">${T("ev.view")}</a></span></div>`;
   return `<div class="ev ${isNew ? "new" : ""}"><span class="t">${ago(e.ts)}</span><span class="badge b-${e.type}">${typeLbl(e.type)}</span>
   <div class="main">${evLogo(e)}<b>${esc(e.coin)}</b> <span class="badge b-${e.side}">${e.side}</span> <span class="w">· <a href="#/paus/${e.address}">${esc(w)}</a></span><div class="muted mono" style="font-size:11px">entry ${px(e.entry_px)} · ${num(e.leverage, 2)}x · liq ${px(e.liq_px)} · uPnL <span class="${pnlc(e.upnl)}">${usd(e.upnl)}</span></div></div>
@@ -259,12 +260,14 @@ async function pgPausDetail(addr) {
     <div class="card tile"><div class="k">${T("wd.all")}</div><div class="v ${pnlc(w.alltime_pnl)}">${usd(w.alltime_pnl)}</div><div class="s">≈ ${idr(w.alltime_pnl)}</div></div>
     <div class="card tile"><div class="k">${T("wd.vlm")}</div><div class="v">${usd(w.month_vlm)}</div><div class="s">≈ ${idr(w.month_vlm)}</div></div></div>
     ${qualityCard(d.quality)}
+    <div id="pf_box" style="margin-top:16px"></div>
     <div id="nt_box" style="margin-top:16px"></div>
     <div class="card glow" style="margin-top:16px"><h2>${T("wd.hist")} <span class="mono ${pnlc(delta)}">${delta >= 0 ? "+" : ""}${usd(delta)}</span></h2>${sparkline(s)}</div>
     <div class="card" style="margin-top:16px"><h2>${T("wd.open")} <span class="mono">${d.positions.length}</span></h2><div class="tw"><table><thead><tr><th>${T("wd.coin")}</th><th>${T("wd.side")}</th><th class="r">${T("wd.size")}</th><th class="r">Notional</th><th class="r">Entry</th><th class="r">Lev</th><th class="r">${T("wd.liq")}</th><th class="r">uPnL</th></tr></thead><tbody>
     ${d.positions.map(p => `<tr><td>${tkLogo("hl", p.coin, p.coin, 18)}<b class="mono">${esc(p.coin)}</b></td><td><span class="badge b-${p.side}">${p.side}</span></td><td class="r num">${num(Math.abs(p.szi))}</td><td class="r">${money(p.position_value)}</td><td class="r num">${px(p.entry_px)}</td><td class="r num">${num(p.leverage, 2)}x <span class="muted">${esc(p.lev_type)}</span></td><td class="r num">${px(p.liq_px)}</td><td class="r ${pnlc(p.upnl)}">${money(p.upnl)}</td></tr>`).join("") || `<tr><td colspan="8"><div class="empty">${T("wd.nopos")}</div></td></tr>`}</tbody></table></div></div>
     <div class="card" style="margin-top:16px"><h2>${T("wd.events")}</h2><div class="feed">${d.events.length ? d.events.map(e => evRow(e)).join("") : `<div class="empty">${T("wd.noev")}</div>`}</div></div>`;
   $("#cp").onclick = () => navigator.clipboard?.writeText(w.address).then(() => toast(T("wd.copied")));
+  profileCard($("#pf_box"), w.address, d.quality);
   notesCard($("#nt_box"), "wallet", w.address);
 }
 
@@ -294,6 +297,62 @@ function outcomesBody(d) {
     : `<td><b class="mono ${st.up_pct >= 50 ? "pos" : "neg"}">${st.up_pct}%</b> <span class="muted mono">${T("oc.up")}</span><div class="muted mono" style="font-size:11.5px">${T("oc.med2")} ${pct(st.median, 1)} · ${T("oc.rug")} ${st.rug_pct}%</div></td>`;
   return `<p class="muted" style="margin:0 0 10px">${T("oc.tracked", d.tracked)}</p><div class="tw"><table><thead><tr><th></th><th>+1h</th><th>+6h</th><th>+24h</th></tr></thead><tbody>${G.map(([k, l]) => `<tr><td><b>${l}</b></td>${["1", "6", "24"].map(h => cell(d.groups[k][h])).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="muted" style="font-size:11.5px;margin:10px 0 0">${T("oc.note", d.min_sample)}</p>`;
+}
+
+/* ---------- Dompet: Dev / Bot / Smart money / Whale dipisah dan diberi alasan ---------- */
+let WL_CAT = null, WL_PLAT = "all", WL_WIN = "30d";
+async function pgDompet() {
+  const d = await api("/api/wallet-groups?limit=100");
+  const order = ["rank", "smart", "whale", "dev", "bot"];
+  if (!WL_CAT || !order.includes(WL_CAT)) WL_CAT = "rank";
+  const icon = { rank: "🏆", dev: "👨‍💻", bot: "🤖", smart: "🧠", whale: "🐋" };
+  let rk = null;
+  const rankCount = () => rk ? Object.values(rk.counts).reduce((a, b) => a + b, 0) : "…";
+  const loadRank = async () => { rk = await api(`/api/rank?platform=${WL_PLAT}&window=${WL_WIN}&limit=100`); };
+  const rankTable = () => {
+    if (!rk) return `<div class="empty">…</div>`;
+    const plats = [["all", T("rk.all")], ...Object.entries(rk.platforms).map(([k, v]) => [k, v])], wins = [["7d", "7D"], ["30d", "30D"], ["all", T("pf.all")]];
+    const bar = `<div class="wl-filters"><div class="ws-tabs">${plats.map(([k, l]) => `<button class="ws-tab ${k === WL_PLAT ? "on" : ""}" data-pl="${k}" type="button">${esc(l)}${k !== "all" ? ` <span class="mono">${rk.counts[k] ?? 0}</span>` : ""}</button>`).join("")}</div>
+      <div class="ws-tabs">${wins.map(([k, l]) => `<button class="ws-tab ${k === WL_WIN ? "on" : ""}" data-wn="${k}" type="button">${l}</button>`).join("")}</div></div>`;
+    const rows = rk.rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>${T("wl.wallet")}</th><th>${T("rk.platform")}</th><th class="r">${T("rk.profit")} ${WL_WIN === "all" ? T("pf.all") : WL_WIN.toUpperCase()}</th><th class="r">${T("pf.equity")}</th><th>${T("rk.where")}</th><th></th></tr></thead><tbody>${rk.rows.map(r =>
+      `<tr class="click" ${r.href ? `data-h="${esc(r.href)}"` : ""}><td class="mono">${r.rank}</td><td>${r.name ? `<b>${esc(r.name)}</b><div class="addr">${esc(short(r.address, 5))}</div>` : `<b class="mono">${esc(short(r.address, 5))}</b>`}</td><td><span class="badge b-tinggi">${esc(r.platform_name)}</span></td><td class="r mono ${r.pnl >= 0 ? "pos" : "neg"}">${usd(r.pnl)}</td><td class="r mono">${r.equity == null ? "—" : usd(r.equity)}</td><td>${r.coins.length ? r.coins.map(c => `<span class="chip">${esc(c)}</span>`).join(" ") : `<span class="muted">${esc(r.platform_name)}</span>`}</td><td class="r">${r.tracked ? `<span class="muted">✓ ${T("rk.tracked")}</span>` : `<button class="btn ghost sm" data-track="${esc(r.address)}" data-pl="${r.platform}" type="button">+ ${T("rk.track")}</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("rk.empty")}</div>`;
+    return `${bar}${rows}<p class="muted" style="font-size:11.5px;margin:12px 0 0">${T("rk.note")}</p>`;
+  };
+  const draw = () => {
+    const isRank = WL_CAT === "rank", rows = isRank ? [] : d.groups[WL_CAT];
+    view.innerHTML = `<div class="head"><div><h1>${T("wl.title")}</h1><p class="sub">${T("wl.sub")}</p></div></div>
+    <div class="wl-cats wl-5">${order.map(c => `<button type="button" class="wl-cat wl-${c} ${c === WL_CAT ? "on" : ""}" data-c="${c}"><span class="wl-i">${icon[c]}</span><b>${T("wl." + c)}</b><span class="wl-n mono">${c === "rank" ? rankCount() : d.counts[c]}</span><small>${T("wl.d_" + c)}</small></button>`).join("")}</div>
+    <div class="card wl-list"><h2>${icon[WL_CAT]} ${T("wl." + WL_CAT)}</h2>${isRank ? rankTable() : rows.length ? `<div class="tw"><table><thead><tr><th>${T("wl.wallet")}</th><th>${T("wl.chain")}</th><th>${T("wl.why")}</th><th>${T("wl.addr")}</th></tr></thead><tbody>${rows.map(r =>
+      `<tr class="click" ${r.href ? `data-h="${esc(r.href)}"` : ""}><td>${r.name ? `<b>${esc(r.name)}</b><div class="addr">${esc(short(r.address, 5))}</div>` : `<b class="mono">${esc(short(r.address, 5))}</b>`}</td><td>${esc(r.chain)}</td><td>${esc(r.reason)}</td><td class="mono wl-addr">${esc(r.address)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("wl.empty")}</div>`}
+      ${isRank ? "" : `<p class="muted" style="font-size:11.5px;margin:12px 0 0">${T("wl.note")}</p>`}</div>`;
+    view.querySelectorAll(".wl-cat").forEach(b => b.onclick = async () => { WL_CAT = b.dataset.c; if (WL_CAT === "rank" && !rk) await loadRank(); draw(); });
+    view.querySelectorAll("[data-pl]:not([data-track])").forEach(b => b.onclick = async () => { WL_PLAT = b.dataset.pl; await loadRank(); draw(); });
+    view.querySelectorAll("[data-wn]").forEach(b => b.onclick = async () => { WL_WIN = b.dataset.wn; await loadRank(); draw(); });
+    view.querySelectorAll("[data-track]").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      try { await api(b.dataset.pl.startsWith("solana") ? "/api/sol/wallets" : "/api/wallets", { method: "POST", body: JSON.stringify({ address: b.dataset.track }) }); toast(T("rk.added")); await loadRank(); draw(); } catch (err) { toast(err.message); }
+    });
+    evmCard();
+  };
+  const evmCard = async () => {
+    const host = document.createElement("div"); host.id = "evm_box"; host.style.marginTop = "16px"; view.appendChild(host);
+    const load = async () => {
+      let r; try { r = await api("/api/evm/wallets"); } catch (e) { host.innerHTML = `<div class="card"><h2>${T("evm.title")}</h2><div class="err">${esc(e.message)}</div></div>`; return; }
+      host.innerHTML = `<div class="card"><h2>${T("evm.title")} <span class="mono">${r.wallets.length}</span></h2><p class="muted" style="margin:0 0 10px">${T("evm.sub")}</p>
+        <form id="evm_form" class="evm-form"><input id="evm_in" placeholder="${T("evm.ph")}" autocomplete="off" required><select id="evm_ch"><option value="1">Ethereum</option><option value="8453">Base</option></select><input id="evm_lb" placeholder="${T("evm.label")}" maxlength="60"><button class="btn" type="submit">${T("evm.add")}</button></form><div id="evm_msg" class="muted" style="font-size:12px;margin:6px 0"></div>
+        ${r.wallets.length ? `<div class="tw"><table><thead><tr><th>${T("wl.wallet")}</th><th>${T("wl.chain")}</th><th>${T("wl.addr")}</th><th></th></tr></thead><tbody>${r.wallets.map(w => `<tr><td><b>${esc(w.name || short(w.address, 5))}</b></td><td>${w.chain === 8453 ? "Base" : "Ethereum"}</td><td class="mono wl-addr">${esc(w.address)}</td><td class="r"><button class="btn ghost sm" data-del="${esc(w.address)}" type="button">×</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("evm.none")}</div>`}
+        ${r.transfers.length ? `<h3 style="margin:16px 0 8px">${T("evm.recent")}</h3><div class="feed">${r.transfers.map(e => evRow(e)).join("")}</div>` : ""}</div>`;
+      $("#evm_form").onsubmit = async ev => {
+        ev.preventDefault(); const msg = $("#evm_msg"); msg.textContent = "…";
+        try { const out = await api("/api/evm/wallets", { method: "POST", body: JSON.stringify({ address: $("#evm_in").value, chain: +$("#evm_ch").value, label: $("#evm_lb").value }) }); msg.textContent = ""; toast(`${T("evm.added")} ${out.name || short(out.address, 5)}`); load(); }
+        catch (e) { msg.textContent = e.message; }
+      };
+      host.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { await api("/api/evm/wallets/" + b.dataset.del, { method: "DELETE" }); load(); });
+    };
+    load();
+  };
+  await loadRank();
+  draw();
 }
 
 /* ---------- Sinyal ---------- */
@@ -534,9 +593,17 @@ async function pgBacktest() {
 }
 
 /* ---------- Pengaturan ---------- */
+function mosStatus(s) {
+  if (!s || !s.key_set) return T("set.mosnokey");
+  if (!s.enabled) return T("set.mosoff");
+  if (!s.ts) return T("set.moswait");
+  const n = s.counts ? Object.values(s.counts).reduce((a, b) => a + b, 0) : 0;
+  return `${T("set.mosrows", n)}${s.error ? " · " + s.error : ""}${n === 0 && s.sample_keys ? " · " + T("set.moskeys", s.sample_keys.join(", ")) : ""}`;
+}
 async function pgSettings() {
   const c = await api("/api/config"), { whales } = await api("/api/whales"); IDR = c.idr_rate;
   const bd = await api("/api/birdeye").catch(() => ({ top: [], used: 0, budget: 0, last: 0 }));
+  const mos = await api("/api/madeonsol/status").catch(() => ({}));
   const H = c.hyperliquid, f = (id, label, val, type = "text", extra = "") => `<div><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(val)}" ${extra}></div>`;
   view.innerHTML = `<div class="head"><div><h1>${T("set.title")}</h1><p class="sub">${T("set.sub")}</p></div><button class="btn" id="save">${T("set.save")}</button></div>
   <div class="grid g2"><div class="card"><h2>${T("set.hl")}</h2><div class="fields">
@@ -565,6 +632,10 @@ async function pgSettings() {
     <div class="fields" style="margin-top:10px">${f("bd_key", T("set.bdkey"), c.birdeye.api_key, "password", 'autocomplete="off"')}${f("bd_int", T("set.bdint"), c.birdeye.interval)}${f("bd_mt", T("set.bdmt"), c.birdeye.min_trade, "number")}${f("bd_bud", T("set.bdbud"), c.birdeye.monthly_cu_budget, "number")}</div>
     <p class="muted" style="margin:10px 0 6px;font-size:12.5px">${T("set.bdused", bd.used || 0, bd.budget || 0)} <button class="btn ghost sm" id="bd_run" type="button">${T("set.bdrun")}</button></p>
     ${(bd.top || []).length ? `<div class="tw"><table><tbody>${bd.top.slice(0, 10).map(t => `<tr><td class="mono">#${t.rank}</td><td class="mono">${short(t.owner, 5)}</td><td class="r ${pnlc(t.realized_pnl)}">${money(t.realized_pnl)}</td><td class="r mono">${t.trade_count}</td><td class="r"><button class="btn ghost sm" type="button" data-bf="${t.owner}" data-br="${t.rank}">⭐</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("set.bdempty")}</div>`}</div>
+  <div class="card" style="margin-top:16px"><h2>${T("set.mos")}</h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("set.mossub")}</p>
+    <label class="toggle"><input type="checkbox" id="mos_on" ${c.madeonsol.enabled ? "checked" : ""}> ${T("set.moson")}</label>
+    <div class="fields" style="margin-top:10px">${f("mos_key", T("set.moskey"), c.madeonsol.api_key, "password", 'autocomplete="off" placeholder="msk_..."')}${f("mos_lim", T("set.moslim"), c.madeonsol.limit, "number")}</div>
+    <p class="muted" style="margin:10px 0 6px;font-size:12.5px"><span id="mos_st">${mosStatus(mos)}</span> <button class="btn ghost sm" id="mos_run" type="button">${T("set.mosrun")}</button></p></div>
   <div class="card" style="margin-top:16px"><h2>${T("set.gmgn")}</h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("set.gmgnsub")}</p>
     <label class="toggle"><input type="checkbox" id="gm_on" ${c.gmgn.enabled ? "checked" : ""}> ${T("set.gmon")}</label>
     <div class="fields" style="margin-top:10px">${f("gm_key", T("set.gmkey"), c.gmgn.api_key, "password", 'autocomplete="off"')}${f("gm_ch", T("set.gmch"), c.gmgn.chains.join(","))}${f("gm_n", T("set.gmn"), c.gmgn.cluster_min_wallets, "number")}${f("gm_usd", T("set.gmusd"), c.gmgn.min_trade_usd, "number")}</div>
@@ -589,6 +660,7 @@ async function pgSettings() {
       await api("/api/config", { method: "POST", body: { idr_rate: n("#idr"), hyperliquid: { week_pnl_min: n("#h_wk"), month_pnl_min: n("#h_mo"), account_value_min: n("#h_av"), max_watched: n("#h_mx"), poll_seconds: n("#h_poll"), min_event_notional_usd: n("#h_ev"), mm_turnover_ratio: n("#h_tr"), mm_min_positions: n("#h_np") },
         telegram: { bot_token: $("#t_tok").value, chat_id: $("#t_chat").value.trim(), min_notional_usd: n("#t_min"), max_per_minute: n("#t_rate"), min_quality: n("#t_minq"), kirim_sinyal: $("#t_sig").checked, kirim_dev: $("#t_dev").checked, lang: $("#t_lang").value, thread_mode: $("#t_thread").value, silent_below_score: n("#t_ss"), silent_below_usd: n("#t_su"), kirim_sol: $("#s_ksol").checked }, solana: { rpc_urls: $("#s_rpcs").value.split("\n").map(x => x.trim()).filter(Boolean), rpc_strategy: $("#s_strat").value, min_trade_usd: n("#s_min"), min_alert_usd: n("#s_alert"), auto_scan: $("#s_auto").checked }, dev: { min_exit_pct: n("#d_exit") }, memes: { networks: $("#m_net").value.split(",").map(x => x.trim()).filter(Boolean), min_liquidity_usd: n("#m_liq"), signal_min_liquidity_usd: n("#m_sig"), auto_scan: $("#m_auto").checked },
         ai: { enabled: $("#ai_on").checked, provider: $("#ai_prov").value, api_key: $("#ai_key").value, model: $("#ai_model").value.trim(), claude_key: $("#ai_ckey").value, claude_model: $("#ai_cmodel").value.trim(), daily_limit: n("#ai_lim") },
+        madeonsol: { enabled: $("#mos_on").checked, api_key: $("#mos_key").value, limit: n("#mos_lim") },
         birdeye: { enabled: $("#bd_on").checked, api_key: $("#bd_key").value, interval: $("#bd_int").value.trim(), min_trade: n("#bd_mt"), monthly_cu_budget: n("#bd_bud") },
         gmgn: { enabled: $("#gm_on").checked, api_key: $("#gm_key").value, chains: $("#gm_ch").value.split(",").map(x => x.trim()).filter(Boolean), cluster_min_wallets: n("#gm_n"), min_trade_usd: n("#gm_usd"), auto_watch: $("#gm_aw").checked },
         github: { token: $("#g_tok").value, poll_seconds: n("#g_poll"), repos }, etherscan: { api_key: $("#e_key").value, api_keys: $("#e_keys").value.split("\n").map(x => x.trim()).filter(Boolean), chain_ids: $("#e_ch").value.split(",").map(x => +x.trim()).filter(Boolean) }, mm_wallets: mm } });
@@ -601,6 +673,12 @@ async function pgSettings() {
       const prov = $("#ai_prov").value, r = await api("/api/ai/test", { method: "POST", body: { provider: prov } });
       st.className = r.model_ok ? "pos" : "neg"; st.textContent = r.model_ok ? T("set.aiok", r.models) : T("set.aimodelbad", prov === "anthropic" ? $("#ai_cmodel").value : $("#ai_model").value, r.suggest.slice(0, 6).join(", "));
     } catch (e) { st.className = "neg"; st.textContent = /belum diisi/.test(e.message) ? T("set.aisave") : e.message; }
+  };
+  $("#mos_run").onclick = async () => {
+    const st = $("#mos_st"); st.textContent = "…";
+    try { const r = await api("/api/madeonsol/run", { method: "POST", body: {} }); st.textContent = r.skipped ? T("set.mosskip", r.skipped) : T("set.mosdone", r.rows, r.error || ""); }
+    catch (x) { st.textContent = x.message; toast(x.message, true); return; }
+    api("/api/madeonsol/status").then(s => { st.textContent += " · " + mosStatus(s); }).catch(() => { });
   };
   $("#bd_run").onclick = async () => { try { const r = await api("/api/birdeye/run", { method: "POST", body: {} }); toast(r.skipped ? T("set.bdskip", r.skipped) : T("set.bddone", r.rows, r.labelled)); pgSettings(); } catch (x) { toast(x.message, true); } };
   view.querySelectorAll("[data-bf]").forEach(b => b.onclick = async () => { try { await api("/api/focus", { method: "POST", body: { address: b.dataset.bf, label: "Birdeye #" + b.dataset.br } }); toast(T("fc.added")); } catch (x) { toast(x.message, true); } });

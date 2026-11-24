@@ -19,7 +19,7 @@ class StaticAssetTests(unittest.TestCase):
         html = (STATIC / "index.html").read_text(encoding="utf8")
         srcs = re.findall(r'<script src="/static/([^"]+)"', html)
         self.assertEqual([s.split("/")[-1] for s in srcs],
-                         ["i18n.js", "logo.js", "lightweight-charts.standalone.production.js", "workspace.js", "chart.js", "ai.js", "terminal.js", "ticker.js", "intel.js", "notes.js", "sheet.js", "app.js"])
+                         ["i18n.js", "logo.js", "lightweight-charts.standalone.production.js", "workspace.js", "chart.js", "ai.js", "terminal.js", "ticker.js", "intel.js", "notes.js", "sheet.js", "profile.js", "app.js"])
         for s in srcs:
             self.assertTrue((STATIC / s).is_file(), s)
         self.assertNotRegex(html, r'<script[^>]+src="https?://')             # tidak ada skrip pihak ketiga yang dimuat dari internet

@@ -36,6 +36,8 @@ class App:
         self._anthropic_http = mk(min_interval=0.0 if transport else 0.5, retries=1, timeout=90)
         self._gmgn_http = mk(min_interval=0.0 if transport else 0.3, retries=1)
         self._tg_http = mk(min_interval=0.0 if transport else 1.1, retries=2)
+        self._mos_http = mk(min_interval=0.0 if transport else 1.0, retries=1)
+        self._bs_http = mk(min_interval=0.0 if transport else 1.0, retries=1)
         self._gt = GeckoTerminalClient(mk(min_interval=0.0 if transport else 2.1))
         self._sol_pool = RpcPool([], http=Http(transport=transport, sleep=sleep, retries=0), min_interval=0.0 if transport else 0.25, sleep=sleep)
         self._es_state = {}  # kesehatan tiap API key Etherscan (dipakai bersama antar panggilan)

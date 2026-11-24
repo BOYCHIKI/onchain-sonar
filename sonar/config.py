@@ -80,6 +80,9 @@ DEFAULTS = {
         "oi_change_pct": 8, "liq_near_pct": 5, "liq_min_usd": 5_000_000, "cooldown_min": 240, "max_per_cycle": 4, "silent": False,
         "group": True, "busy_n": 6, "busy_cooldown_x": 2.5, "digest": True, "digest_hour": 8,   # gabung alert serentak; perpanjang cooldown saat ramai; ringkasan harian jam lokal 08:00
     },
+    "madeonsol": {                              # peringkat KOL Solana per PnL (kunci gratis: 200 permintaan/hari); nonaktif bawaan
+        "enabled": False, "api_key": "", "limit": 50, "poll_hours": 6,
+    },
     "birdeye": {                                # leaderboard wallet Solana (tier gratis Birdeye: 30.000 CU/bulan, 25 CU/panggilan)
         "enabled": False, "api_key": "", "sort_by": "realized_pnl", "interval": "7d", "limit": 50, "min_trade": 10, "min_volume_usd": 10000,
         "poll_hours": 24, "monthly_cu_budget": 25000, "map_pages": 3,   # peta pemegang: 3 halaman x 100 pemegang x 30 CU   # berhenti memanggil bila CU bulan ini hampir habis
@@ -126,7 +129,7 @@ DEFAULTS = {
     "workers": {"hyperliquid": True, "github": True, "mm": True, "tokens": True, "alerts": True, "dev": True, "memes": True, "solana": True},
 }
 
-SECRETS = [("telegram", "bot_token"), ("ai", "api_key"), ("ai", "claude_key"), ("gmgn", "api_key"), ("birdeye", "api_key"), ("github", "token"), ("etherscan", "api_key"), ("solana", "rpc_url")]
+SECRETS = [("telegram", "bot_token"), ("ai", "api_key"), ("ai", "claude_key"), ("gmgn", "api_key"), ("birdeye", "api_key"), ("madeonsol", "api_key"), ("github", "token"), ("etherscan", "api_key"), ("solana", "rpc_url")]
 SECRET_LISTS = [("solana", "rpc_urls"), ("etherscan", "api_keys")]  # daftar rahasia: tiap entri ditutup, entri tertutup dipulihkan saat disimpan
 MASK = "********"
 

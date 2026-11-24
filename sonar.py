@@ -77,6 +77,10 @@ def main(argv=None):
     log.info("Dashboard: http://%s:%s", "localhost" if host in ("127.0.0.1", "0.0.0.0") else host, port)
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
+    if os.environ.get("SONAR_SERVICE") == "1":        # dijalankan Task Scheduler: Ctrl+C/Break nyasar dari konsol tidak boleh mematikan server
+        for name in ("SIGINT", "SIGBREAK"):
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), signal.SIG_IGN)
     try:
         while not stop:
             time.sleep(0.5)

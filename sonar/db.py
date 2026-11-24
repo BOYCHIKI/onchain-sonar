@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS sol_tokens(
   holders TEXT DEFAULT '[]', risk REAL, level TEXT, flags TEXT DEFAULT '[]', auto INTEGER DEFAULT 0, added_at REAL, last_scan REAL DEFAULT 0,
   last_creator_check REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sol_watch(address TEXT PRIMARY KEY, label TEXT DEFAULT '', added_at REAL, last_sig TEXT, initialized INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS evm_watch(address TEXT PRIMARY KEY, chain INTEGER DEFAULT 1, label TEXT DEFAULT '', added_at REAL, last_ts REAL DEFAULT 0, initialized INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS trader_rank(platform TEXT, address TEXT, name TEXT DEFAULT '', pnl_7d REAL, pnl_30d REAL, pnl_all REAL, equity REAL, volume REAL, is_bot INTEGER DEFAULT 0, extra TEXT DEFAULT '{}', updated_at REAL, PRIMARY KEY(platform, address));
 CREATE TABLE IF NOT EXISTS alert_log(dedupe_key TEXT PRIMARY KEY, ts REAL);
 CREATE TABLE IF NOT EXISTS focus(address TEXT PRIMARY KEY, kind TEXT, label TEXT DEFAULT '', added_at REAL);
 CREATE TABLE IF NOT EXISTS tg_muted(address TEXT PRIMARY KEY, ts REAL);

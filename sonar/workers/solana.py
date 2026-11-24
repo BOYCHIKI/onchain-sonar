@@ -5,6 +5,7 @@ import json
 import logging
 import time
 
+from ..analysis import snipers as SN
 from ..analysis import solana as S
 from ..clients.solana import SolanaRateLimit
 from .base import Worker
@@ -159,6 +160,45 @@ def refresh_creators(app, now=None):
     return made
 
 
+def refresh_snipers(app, now=None, balance=None):
+    """Pantau total kepemilikan wallet sniper/bundle tiap token; turun jauh dari puncak -> event DEV (SNIPER_EXIT).
+    Putaran pertama per token = baseline dari hasil pemindaian. Gagal membaca satu wallet = lewati token itu (jangan menyimpulkan dari data sebagian)."""
+    now = now or time.time()
+    dev = app.cfg.get("dev")
+    since = now - float(dev.get("track_days", 14)) * 86400
+    sc = app.solana() if balance is None else None
+    bal = balance or sc.owner_balance
+    made = 0
+    rows = app.db.q("SELECT mint, symbol, supply, bundle, last_scan FROM sol_tokens WHERE status='done' AND last_scan>? AND supply>0 AND bundle IS NOT NULL ORDER BY last_scan DESC LIMIT 40", (since,))
+    todo = []
+    for r in rows:
+        st = app.db.kv_get(f"snip:{r['mint']}")
+        if st is None:
+            st = SN.initial_state(json.loads(r["bundle"] or "{}")) or {"none": True}
+            app.db.kv_set(f"snip:{r['mint']}", {**st, "ts": now})
+            continue
+        if st.get("none") or now - st.get("ts", 0) < 120:
+            continue
+        todo.append((r, st))
+    for r, st in todo[: int(dev.get("max_tokens", 15)) // 3 or 1]:
+        try:
+            cur = sum(bal(w["owner"], r["mint"]) / r["supply"] * 100 for w in st["wallets"])
+        except Exception as e:  # noqa: BLE001
+            log.info("saldo sniper %s gagal: %s", r["mint"], e)
+            continue
+        out, drop = SN.exit_decision(st, cur)
+        peak = max(st["peak"], cur)
+        app.db.kv_set(f"snip:{r['mint']}", {**st, "peak": peak, "cur": cur, "ts": now})
+        if out:
+            sym = r["symbol"] or short(r["mint"])
+            added = app.db.add_event({"kind": "DEV", "type": "SNIPER_EXIT", "address": st["wallets"][0]["owner"], "coin": sym, "side": None, "size": None,
+                              "notional": None, "ts": now, "dedupe_key": f"sniperexit:{r['mint']}:{int(cur)}",
+                              "title": f"Sniper/bundle {sym} (Solana) MULAI KELUAR: {drop:.2f}% suplai dilepas (sisa {cur:.2f}% dari puncak {peak:.2f}%)",
+                              "detail": {"mint": r["mint"], "chain": 101, "pct": drop, "left": cur, "contract": r["mint"], "wallets": len(st["wallets"])}})
+            made += 1 if added else 0
+    return made
+
+
 def process_sol_wallets(app, now=None):
     """Pantau wallet Solana pilihan: transaksi baru -> swap beli/jual -> event SOLW. Putaran pertama = baseline."""
     now = now or time.time()
@@ -215,5 +255,9 @@ class SolTrackWorker(Worker):
     def tick(self):
         made, errs = process_sol_wallets(self.app)
         refresh_creators(self.app)
+        try:
+            refresh_snipers(self.app)
+        except Exception as e:  # noqa: BLE001 - pelengkap, jangan ganggu pemantauan wallet
+            log.info("pantau sniper gagal: %s", e)
         if errs and not made and self.app.db.one("SELECT COUNT(*) AS n FROM sol_watch")["n"] == errs:
             raise RuntimeError(f"{errs} wallet Solana gagal dipantau (cek solana.rpc_url / batas laju)")

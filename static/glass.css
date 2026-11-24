@@ -227,3 +227,35 @@ dialog.sheet button:focus:not(:focus-visible){outline:none}
 dialog.sheet .sh-back:focus-visible{outline:2px solid #0a84ff;border-radius:8px}
 dialog.sheet:focus,dialog.sheet:focus-visible{outline:none}
 dialog.sheet .sh-x:focus,dialog.sheet .sh-x:focus-visible{outline:none}
+
+/* ---------- halaman Dompet: empat kategori terpisah ---------- */
+.wl-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 18px}
+.wl-cat{--c:#64748b;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i t n" "d d d";gap:4px 12px;align-items:center;text-align:start;padding:16px 18px;border-radius:18px;border:1px solid transparent;color:var(--tx);font:inherit;cursor:pointer;background:color-mix(in srgb,var(--c) 10%,transparent);transition:transform .2s,box-shadow .2s}
+.wl-cat:hover{transform:translateY(-2px)}
+.wl-cat.on{border-color:var(--c);box-shadow:0 10px 28px -16px var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.wl-cat .wl-i{grid-area:i;font-size:26px;line-height:1}.wl-cat b{grid-area:t;font-size:16px}.wl-cat .wl-n{grid-area:n;font-size:22px;font-weight:700;color:var(--c)}
+.wl-cat small{grid-area:d;color:var(--mut);font-size:12px}
+.wl-dev{--c:#8b5cf6}.wl-bot{--c:#f59e0b}.wl-smart{--c:#16a34a}.wl-whale{--c:#0a84ff}
+.wl-addr{font-size:11px;color:var(--dim);word-break:break-all;max-width:340px}
+@media (max-width:900px){.wl-cats{grid-template-columns:1fr 1fr}}
+
+/* ---------- profil langsung whale ---------- */
+.pf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:4px 0 18px}
+.pf-c{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:16px;background:rgba(127,127,127,.09)}
+.pf-c small{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}.pf-c b{font-size:20px}
+.pf-bar{height:7px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;display:flex}
+.pf-bar i{display:block;height:100%;background:#0a84ff}.pf-bar.split i.l{background:#16a34a}.pf-bar.split i.s{background:#e5484d}
+.pf-ch{margin:0 0 18px}.pf-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.pf-top small{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}.pf-big{font-size:28px;font-weight:700}
+.pf-svg{width:100%;height:auto;display:block;color:var(--tx)}
+.pf-tabs{margin:6px 0 12px;flex-wrap:wrap}.pf-body{min-height:60px}
+
+.evm-form{display:grid;grid-template-columns:2fr 1fr 1.2fr auto;gap:10px;margin:0 0 6px}
+@media (max-width:760px){.evm-form{grid-template-columns:1fr 1fr}}
+
+/* ---------- peringkat lintas platform ---------- */
+.wl-5{grid-template-columns:repeat(5,1fr)}
+.wl-rank{--c:#eab308}
+.wl-filters{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+@media (max-width:1100px){.wl-5{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.wl-5{grid-template-columns:1fr 1fr}}

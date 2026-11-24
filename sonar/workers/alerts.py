@@ -141,6 +141,7 @@ def process_alerts(app, now=None):
         ok = (foc and ev["kind"] in ("HL", "SOLW")) or ((ev["kind"] == "HL" and (ev["notional"] or 0) >= cfg.get("telegram.min_notional_usd"))
               or (ev["kind"] == "SIGNAL" and cfg.get("telegram.kirim_sinyal"))
               or (ev["kind"] == "DEV" and cfg.get("telegram.kirim_dev"))
+              or (ev["kind"] == "EVMW" and cfg.get("telegram.kirim_sol"))
               or (ev["kind"] == "SOLW" and cfg.get("telegram.kirim_sol") and (ev["notional"] or 0) >= cfg.get("solana.min_alert_usd")))
         key = ev["dedupe_key"] or str(ev["id"])
         if not ok or db.one("SELECT 1 AS x FROM alert_log WHERE dedupe_key=?", (key,)):

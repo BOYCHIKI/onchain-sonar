@@ -2,7 +2,7 @@
 dipercaya; klik dari chat lain diabaikan."""
 import logging
 
-from .. import focus, tgbuttons
+from .. import focus, tgbuttons, tgwallets
 from .base import Worker
 
 log = logging.getLogger("sonar.tgpoll")
@@ -13,6 +13,15 @@ def process_message(app, m):
     from .. import tgbot
     if str((m.get("chat") or {}).get("id")) != str(app.cfg.get("telegram.chat_id")):
         return False
+    cmd = ((m.get("text") or "").split() or [""])[0][1:].split("@")[0].lower()
+    if cmd == "wallets":                                   # panel tombol: menu kategori dompet
+        try:
+            text, mk = tgwallets.panel(app, "menu")
+            app.telegram().send(text, reply_to=m.get("message_id"), markup=mk)
+            return True
+        except Exception as e:  # noqa: BLE001
+            log.info("panel dompet gagal: %s", e)
+            return False
     try:
         reply = tgbot.handle_text(app, m.get("text"))
     except Exception as e:  # noqa: BLE001 - satu perintah gagal tidak boleh menghentikan polling
@@ -42,6 +51,16 @@ def process_update(app, u):
         except Exception:  # noqa: BLE001
             pass
         return False
+    data = cq.get("data") or ""
+    if data.startswith("W|"):                              # navigasi panel dompet: edit pesan yang sama
+        try:
+            text, mk = tgwallets.panel(app, data[2:])
+            tg.answer_callback(cq["id"], "")
+            if msg.get("message_id"):
+                tg.edit(msg["message_id"], text, mk)
+        except Exception as e:  # noqa: BLE001
+            log.info("navigasi panel dompet gagal: %s", e)
+        return True
     toast, state = focus.handle_callback(app, cq.get("data"))
     try:
         tg.answer_callback(cq["id"], toast)

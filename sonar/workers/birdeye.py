@@ -5,6 +5,7 @@ import logging
 import time
 
 from .. import labels
+from ..analysis import rank
 from ..clients.birdeye import CU_LEADERBOARD, BirdeyeError
 from .base import Worker
 
@@ -51,6 +52,7 @@ def process_birdeye(app, now=None, force=False):
             "volume_usd": r.get("volume_usd"), "realized_pnl": r.get("realized_pnl"), "unrealized_pnl": r.get("unrealized_pnl"),
             "interval": cfg.get("interval", "7d"), "ts": now} for i, r in enumerate(rows)]
     db.kv_set("birdeye_top", top)
+    rank.save_birdeye(db, rows, cfg.get("interval", "7d"), now)
     n_label = min(len(top), int(cfg.get("label_top", 20)))
     labelled = sum(1 for t in top[:n_label] if labels.set_label(
         db, t["owner"], f"Birdeye #{t['rank']} {t['interval']} {_money(t['realized_pnl'])}", "smart", "birdeye", overwrite_equal=False))

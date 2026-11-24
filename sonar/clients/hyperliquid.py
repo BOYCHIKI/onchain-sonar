@@ -130,6 +130,32 @@ class HyperliquidClient:
             start = int(max(r["ts"] for r in rows) * 1000)  # inklusif; duplikat dibuang lewat `seen`
         return out
 
+    def user_funding(self, address, start_ms):
+        """Riwayat funding yang dibayar/diterima akun sejak start_ms: [{ts, coin, usdc, szi, rate}] (usdc negatif = membayar)."""
+        d = self.http.post(INFO_URL, json_body={"type": "userFunding", "user": address, "startTime": int(start_ms)}).data
+        out = []
+        for x in (d if isinstance(d, list) else []):
+            dl = x.get("delta") or {}
+            out.append({"ts": _f(x.get("time")) / 1000.0, "coin": dl.get("coin"), "usdc": _f(dl.get("usdc")), "szi": _f(dl.get("szi")), "rate": _f(dl.get("fundingRate"))})
+        return out
+
+    def open_orders(self, address):
+        d = self.http.post(INFO_URL, json_body={"type": "openOrders", "user": address}).data
+        return [{"coin": x.get("coin"), "side": "BUY" if x.get("side") == "B" else "SELL", "px": _f(x.get("limitPx")), "sz": _f(x.get("sz")),
+                 "ts": _f(x.get("timestamp")) / 1000.0, "oid": x.get("oid")} for x in (d if isinstance(d, list) else [])]
+
+    def ledger_updates(self, address, start_ms):
+        """Deposit/penarikan/transfer akun sejak start_ms: [{ts, type, usdc}] (usdc negatif = keluar)."""
+        d = self.http.post(INFO_URL, json_body={"type": "userNonFundingLedgerUpdates", "user": address, "startTime": int(start_ms)}).data
+        out = []
+        for x in (d if isinstance(d, list) else []):
+            dl = x.get("delta") or {}
+            usdc = _f(dl.get("usdc"))
+            if dl.get("type") in ("withdraw", "withdrawal"):
+                usdc = -abs(usdc)
+            out.append({"ts": _f(x.get("time")) / 1000.0, "type": dl.get("type") or "", "usdc": usdc})
+        return out
+
     def portfolio(self, address):
         return self.parse_portfolio(self.http.post(INFO_URL, json_body={"type": "portfolio", "user": address}).data)
 

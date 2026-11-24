@@ -9,7 +9,7 @@ import json
 import re
 import time
 
-from . import devrep
+from . import devrep, snipers
 
 SEV_ORDER = {"crit": 0, "warn": 1, "info": 2, "ok": 3}
 HEAT_LABELS = [(30, "cold"), (50, "cool"), (70, "warm"), (101, "hot")]
@@ -136,6 +136,12 @@ def case_solana(db, mint, now=None):
     cp, cpk = r["cluster_held_pct"], r["cluster_peak_pct"] or 0
     if cp is not None and cpk - cp >= 20:
         _ind(ind, "cluster_sold", "crit", "Klaster dev sudah menjual", f"Klaster (pembuat + wallet terhubung) memegang {cp:.1f}% vs puncak {cpk:.1f}%.", [w["owner"] for w in r["cluster"][:6]])
+    sn = db.kv_get(f"snip:{mint}")
+    if sn and not sn.get("none"):
+        out, _drop = snipers.exit_decision(sn, sn["cur"])
+        _ind(ind, "sniper_state", "crit" if out else "info", "Sniper/bundle",
+             f"Wallet sniper/bundle memegang {sn['cur']:.2f}% suplai (puncak {max(sn['peak'], sn['cur']):.2f}%)" + (": mulai keluar." if out else "."),
+             [w["owner"] for w in sn["wallets"][:6]])
     if pool:
         liq, fdv = pool["liquidity"] or 0, pool["fdv"] or 0
         if pool["sells_h1"] == 0 and (pool["buys_h1"] or 0) >= 30:
@@ -150,7 +156,7 @@ def case_solana(db, mint, now=None):
           "creator_hold": [round(held, 1), round(r["creator_peak_pct"] or 0, 1)], "concentration": [round(r["top10_ex_pool_pct"] or 0, 1)],
           "bundle": [b.get("n_bundle", 0), round(b.get("bundle_pct") or 0, 1), 1 if b.get("partial") else 0], "same_slot": [b.get("same_slot_n", 0)],
           "snipers": [b.get("n_snipers", 0), round(b.get("sniper_pct") or 0, 2)], "linked_groups": [links.get("linked_groups", 0)],
-          "cluster_sold": [round(r["cluster_held_pct"] or 0, 1), round(r["cluster_peak_pct"] or 0, 1)], "dev_history": [rep["n"], rep["bad"]] if rep else [], "no_sells": [pl.get("buys_h1") or 0],
+          "cluster_sold": [round(r["cluster_held_pct"] or 0, 1), round(r["cluster_peak_pct"] or 0, 1)], "dev_history": [rep["n"], rep["bad"]] if rep else [], "sniper_state": [round(sn["cur"], 2), round(max(sn["peak"], sn["cur"]), 2)] if sn and not sn.get("none") else [], "no_sells": [pl.get("buys_h1") or 0],
           "low_liq": [round(pl.get("liquidity") or 0)], "fdv_liq": [round(pl.get("fdv") or 0), round((pl.get("fdv") or 0) / (pl.get("liquidity") or 1))]}
     for i in ind:  # parameter angka agar klien bisa menyusun kalimat dalam bahasa mana pun
         i["p"] = pm.get(i["id"], [])

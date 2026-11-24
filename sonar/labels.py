@@ -116,6 +116,16 @@ def _decode_string(h):
     return b[off + 32: off + 32 + n].decode("utf-8", "replace")
 
 
+def ens_address(es, name):
+    """Alamat yang ditunjuk sebuah nama .eth (ASCII saja), atau None."""
+    name = (name or "").strip().lower()
+    if not ENS_OK.match(name) or not name.endswith(".eth"):
+        return None
+    node = namehash(name)
+    res = _word_addr(_call(es, REGISTRY, "0x0178b8bf", node))
+    return _word_addr(_call(es, res, "0x3b3b57de", node)) if res else None
+
+
 def ens_name(es, address):
     """Nama ENS utama sebuah alamat EVM, atau None. Diverifikasi dua arah (nama harus menunjuk balik ke alamat itu)."""
     a = address.lower()

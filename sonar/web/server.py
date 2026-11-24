@@ -93,6 +93,13 @@ def build_routes(app):
         _need(d, "Dompet tidak ditemukan", 404)
         return d
 
+    @route("GET", "/api/whales/(0x[0-9a-fA-F]{40})/profile")
+    def _(m, q, b):
+        from ..analysis import profile
+        addr = m.group(1).lower()
+        _need(db.one("SELECT 1 AS x FROM wallets WHERE address=?", (addr,)), "Dompet tidak ditemukan", 404)     # hanya dompet yang dipantau
+        return profile.get(app.hyperliquid(), addr)
+
     @route("POST", "/api/wallets")
     def _(m, q, b):
         addr = (b.get("address") or "").strip()
@@ -266,6 +273,74 @@ def build_routes(app):
     def _(m, q, b):
         from ..analysis import outcomes
         return outcomes.summary(db)
+
+    @route("GET", "/api/madeonsol/status")
+    def _(m, q, b):
+        cfg = app.cfg.get("madeonsol")
+        return {"enabled": bool(cfg.get("enabled")), "key_set": bool(cfg.get("api_key")), **(db.kv_get("mos_status", {}) or {})}
+
+    @route("POST", "/api/madeonsol/run")
+    def _(m, q, b):
+        from ..workers import madeonsol as mw
+        _need(cfg.get("madeonsol.api_key"), "Isi dan simpan kunci API MadeOnSol dulu")
+        try:
+            return mw.process_madeonsol(app, force=True)
+        except Exception as e:  # noqa: BLE001
+            raise ApiError(502, str(e))
+
+    @route("GET", "/api/rank")
+    def _(m, q, b):
+        from ..analysis import rank
+        return rank.leaderboard(db, (q.get("platform") or ["all"])[0], (q.get("window") or ["30d"])[0], int((q.get("limit") or ["50"])[0]),
+                                include_bots=(q.get("bots") or ["0"])[0] == "1")
+
+    @route("GET", "/api/wallet-groups")
+    def _(m, q, b):
+        from ..analysis import walletcat
+        return walletcat.groups(db, limit=int((q.get("limit") or ["60"])[0]))
+
+    @route("GET", "/api/wallet/categories")
+    def _(m, q, b):
+        from ..analysis import walletcat
+        return {"categories": walletcat.categories(db, (q.get("address") or [""])[0])}
+
+    @route("GET", "/api/evm/wallets")
+    def _(m, q, b):
+        from .. import labels
+        rows = db.q("SELECT address,chain,label,added_at,initialized FROM evm_watch ORDER BY added_at DESC")
+        for r in rows:
+            r["name"] = labels.name_of(db, r["address"]) or r["label"]
+        return {"wallets": rows, "transfers": db.recent_events(kind="EVMW", limit=40)}
+
+    @route("POST", "/api/evm/wallets")
+    def _(m, q, b):
+        from .. import labels
+        raw = (b.get("address") or b.get("name") or "").strip()
+        chain = int(b.get("chain") or 1)
+        _need(chain in (1, 8453), "Jaringan harus Ethereum (1) atau Base (8453)")
+        ens = None
+        if raw.lower().endswith(".eth"):
+            try:
+                addr = labels.ens_address(app.etherscan(), raw)
+            except Exception as e:  # noqa: BLE001
+                raise ApiError(502, f"Gagal membaca ENS: {type(e).__name__}")
+            _need(addr, "Nama ENS tidak ditemukan atau tidak menunjuk ke alamat")
+            ens = raw.lower()
+        else:
+            addr = raw.lower()
+            _need(re.match(r"^0x[0-9a-f]{40}$", addr), "Alamat EVM tidak valid (0x + 40 hex) dan bukan nama .eth")
+        label = (b.get("label") or "").strip()[:60] or ens or ""
+        db.exec("""INSERT INTO evm_watch(address,chain,label,added_at) VALUES(?,?,?,?) ON CONFLICT(address) DO UPDATE SET
+                   label=CASE WHEN excluded.label<>'' THEN excluded.label ELSE label END, chain=excluded.chain""",
+                (addr, chain, label, __import__("time").time()))
+        if ens:
+            labels.set_label(db, addr, ens, "ens", "ens")
+        return {"ok": True, "address": addr, "name": ens or label}
+
+    @route("DELETE", "/api/evm/wallets/(0x[0-9a-fA-F]{40})")
+    def _(m, q, b):
+        db.exec("DELETE FROM evm_watch WHERE address=?", (m.group(1).lower(),))
+        return {"ok": True}
 
     @route("GET", "/api/narratives")
     def _(m, q, b):

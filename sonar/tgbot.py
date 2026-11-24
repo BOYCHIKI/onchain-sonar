@@ -13,7 +13,7 @@ SOL = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 EVM = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
 TX = {
-    "en": {"help": "<b>Onchain Sonar commands</b>\n/btc, /eth, /sol … or /coin BTC: market summary\n/token &lt;mint&gt;: token risk summary (Solana)\n/heat: meme market heat\n/brief: daily brief now\n/thesis BTC: AI thesis (uses your OpenAI quota)\n/alerts: alert status\nNFA&amp;DYOR",
+    "en": {"help": "<b>Onchain Sonar commands</b>\n/btc, /eth, /sol … or /coin BTC: market summary\n/token &lt;mint&gt;: token risk summary (Solana)\n/heat: meme market heat\n/brief: daily brief now\n/thesis BTC: AI thesis (uses your OpenAI quota)\n/wallets: wallet categories panel (dev, bot, smart money, whale)\n/alerts: alert status\nNFA&amp;DYOR",
            "nocoin": "No recent data for {c}. Only coins Sonar records are available.", "notoken": "Token not known to Sonar yet. Scan it from the dashboard first.", "usage_token": "Usage: /token &lt;Solana mint&gt;  (EVM: /token &lt;chain id&gt; &lt;0x…&gt;)",
            "fund": "Funding", "oi": "OI", "whales": "Whales", "net_long": "net long", "net_short": "net short", "pos": "positions", "conf": "Confluence", "conv": "conviction {c}%",
            "bias": {"bearish": "bearish", "lean_bear": "leans down", "mixed": "mixed", "lean_bull": "leans up", "bullish": "bullish"}, "why": "Why",
@@ -21,7 +21,7 @@ TX = {
            "alerts_on": "Market alerts: on", "alerts_off": "Market alerts: off", "alerts24": "Sent in the last 24h: {n}", "th": "move {p}% · 1h {h}% · funding {f}% APR · OI {o}%", "unknown": "Unknown command. Send /help.",
            "ai_off": "AI thesis is off. Enable it in Settings first.", "ai_limit": "Today's AI call limit has been reached.", "ai_fail": "AI thesis failed: {e}", "obs": "Observations", "risks": "Risks", "watch": "Watch", "gaps": "Data gaps", "nfa": "NFA&DYOR",
            "thesis_usage": "Usage: /thesis BTC"},
-    "id": {"help": "<b>Perintah Onchain Sonar</b>\n/btc, /eth, /sol … atau /coin BTC: ringkasan pasar\n/token &lt;mint&gt;: ringkasan risiko token (Solana)\n/heat: panas pasar meme\n/brief: ringkasan harian sekarang\n/thesis BTC: AI thesis (memakai kuota OpenAI-mu)\n/alerts: status alert\nNFA&amp;DYOR",
+    "id": {"help": "<b>Perintah Onchain Sonar</b>\n/btc, /eth, /sol … atau /coin BTC: ringkasan pasar\n/token &lt;mint&gt;: ringkasan risiko token (Solana)\n/heat: panas pasar meme\n/brief: ringkasan harian sekarang\n/thesis BTC: AI thesis (memakai kuota OpenAI-mu)\n/wallets: panel kategori dompet (dev, bot, smart money, whale)\n/alerts: status alert\nNFA&amp;DYOR",
            "nocoin": "Belum ada data terbaru untuk {c}. Hanya koin yang direkam Sonar yang tersedia.", "notoken": "Token belum dikenal Sonar. Pindai dulu dari dashboard.", "usage_token": "Pakai: /token &lt;mint Solana&gt;  (EVM: /token &lt;chain id&gt; &lt;0x…&gt;)",
            "fund": "Funding", "oi": "OI", "whales": "Paus", "net_long": "net long", "net_short": "net short", "pos": "posisi", "conf": "Konfluensi", "conv": "keyakinan {c}%",
            "bias": {"bearish": "bearish", "lean_bear": "condong turun", "mixed": "campuran", "lean_bull": "condong naik", "bullish": "bullish"}, "why": "Alasan",

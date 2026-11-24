@@ -20,7 +20,7 @@ T = {
         "actions": {"OPEN": "BUKA", "INCREASE": "TAMBAH", "REDUCE": "KURANGI", "CLOSE": "TUTUP", "FLIP": "BALIK ARAH"},
         "liq": "Likuiditas", "buys": "beli", "sells": "jual", "flags": "Peringatan", "noflags": "tidak ada peringatan", "conf": "Keyakinan",
         "confs": {"tinggi": "Tinggi", "sedang": "Sedang", "rendah": "Rendah"}, "contract": "Kontrak", "supply": "dari suplai",
-        "left": "Sisa", "wallets": "wallet di klaster", "gmcl": "CLUSTER SMART MONEY", "gm_note": "{n} wallet smart money membeli dalam {m} mnt · total {usd}", "tok_age": "umur", "devw": "Dev", "risk": "Risiko", "lv": {"high": "TINGGI", "medium": "SEDANG", "low": "RENDAH", "unknown": "?"}, "dev_sell": "ALERT DEV · PENJUALAN", "dev_move": "ALERT DEV · PEMINDAHAN", "dev_split": "ALERT DEV · PECAH WALLET",
+        "left": "Sisa", "wallets": "wallet di klaster", "gmcl": "CLUSTER SMART MONEY", "gm_note": "{n} wallet smart money membeli dalam {m} mnt · total {usd}", "tok_age": "umur", "devw": "Dev", "risk": "Risiko", "lv": {"high": "TINGGI", "medium": "SEDANG", "low": "RENDAH", "unknown": "?"}, "sniper_exit": "SNIPER/BUNDLE MULAI KELUAR", "dev_sell": "ALERT DEV · PENJUALAN", "dev_move": "ALERT DEV · PEMINDAHAN", "dev_split": "ALERT DEV · PECAH WALLET",
         "dev_lp": "ALERT DEV · TARIK DARI POOL", "dev": "ALERT DEV", "solw": "WALLET SOLANA", "buy": "BELI", "sell": "JUAL", "wallet": "Dompet",
         "tx": "Transaksi", "token": "Token", "maxlev": "Leverage maks.",
         "delist_note": "Perp ini akan di-delist. Periksa posisi Anda.", "sig": "SINYAL PRA-LISTING", "spike": "LONJAKAN AKTIVITAS", "meme": "RADAR MEME BARU", "listing": "HYPERLIQUID · PERP BARU",
@@ -35,7 +35,7 @@ T = {
         "actions": {"OPEN": "OPEN", "INCREASE": "INCREASE", "REDUCE": "REDUCE", "CLOSE": "CLOSE", "FLIP": "FLIP"},
         "liq": "Liquidity", "buys": "buys", "sells": "sells", "flags": "Flags", "noflags": "no flags", "conf": "Confidence",
         "confs": {"tinggi": "High", "sedang": "Medium", "rendah": "Low"}, "contract": "Contract", "supply": "of supply",
-        "left": "Remaining", "wallets": "wallets in the cluster", "gmcl": "SMART MONEY CLUSTER", "gm_note": "{n} smart-money wallets bought within {m} min · total {usd}", "tok_age": "age", "devw": "Dev", "risk": "Risk", "lv": {"high": "HIGH", "medium": "MEDIUM", "low": "LOW", "unknown": "?"}, "dev_sell": "DEV ALERT · SELL", "dev_move": "DEV ALERT · MOVED TOKENS", "dev_split": "DEV ALERT · SPLIT WALLETS",
+        "left": "Remaining", "wallets": "wallets in the cluster", "gmcl": "SMART MONEY CLUSTER", "gm_note": "{n} smart-money wallets bought within {m} min · total {usd}", "tok_age": "age", "devw": "Dev", "risk": "Risk", "lv": {"high": "HIGH", "medium": "MEDIUM", "low": "LOW", "unknown": "?"}, "sniper_exit": "SNIPERS/BUNDLE EXITING", "dev_sell": "DEV ALERT · SELL", "dev_move": "DEV ALERT · MOVED TOKENS", "dev_split": "DEV ALERT · SPLIT WALLETS",
         "dev_lp": "DEV ALERT · PULLED FROM POOL", "dev": "DEV ALERT", "solw": "SOLANA WALLET", "buy": "BUY", "sell": "SELL", "wallet": "Wallet",
         "tx": "Transaction", "token": "Token", "maxlev": "Max leverage",
         "delist_note": "This perp is being delisted. Check your positions.", "sig": "PRE-LISTING SIGNAL", "spike": "ACTIVITY SPIKE", "meme": "NEW MEME RADAR", "listing": "HYPERLIQUID · NEW PERP",
@@ -47,7 +47,7 @@ T = {
     },
 }
 SRC_EMOJI = {"meme_new": "🆕", "meme_spike": "🔥", "hl_listing": "🚀", "hl_delist": "⛔", "hl_spot": "🪙", "github_pr": "🏦", "github_commit": "🏦", "mm_wallet": "🏦", "dev_deploy": "👨‍💻", "gmgn_cluster": "🧠"}
-DEV_EMOJI = {"DEV_SELL": "🚨", "DEV_MOVE": "⚠️", "DEV_SPLIT": "✂️", "DEV_LP": "💧"}
+DEV_EMOJI = {"SNIPER_EXIT": "🎯", "DEV_SELL": "🚨", "DEV_MOVE": "⚠️", "DEV_SPLIT": "✂️", "DEV_LP": "💧"}
 
 
 def tr(lang):
@@ -130,6 +130,8 @@ def render(ev, label="", rate=0, history=None, quality=None, lang="id", extra=No
         return _dev(ev, lang, extra or {})
     if k == "SOLW":
         return _solw(ev, lang, extra or {})
+    if k == "EVMW":
+        return _evmw(ev, lang)
     return _whale(ev, label, rate, history, quality, lang, extra or {})
 
 
@@ -213,7 +215,7 @@ def _dev(ev, lang, extra=None):
     d = ev.get("detail", {}) or {}
     tok = (extra or {}).get("tok") or {}
     typ = ev.get("type") or "DEV_SELL"
-    head = t.get({"DEV_SELL": "dev_sell", "DEV_MOVE": "dev_move", "DEV_SPLIT": "dev_split", "DEV_LP": "dev_lp"}.get(typ, "dev"), t["dev"])
+    head = t.get({"SNIPER_EXIT": "sniper_exit", "DEV_SELL": "dev_sell", "DEV_MOVE": "dev_move", "DEV_SPLIT": "dev_split", "DEV_LP": "dev_lp"}.get(typ, "dev"), t["dev"])
     cid = d.get("chain")
     contract = d.get("contract") or d.get("mint")
     lines = [f"{DEV_EMOJI.get(typ, '🚨')} <b>{E(head)} · {E(str(ev.get('coin') or '?'))}</b> · {E(chain_name(cid))}"]
@@ -239,6 +241,22 @@ def _dev(ev, lang, extra=None):
     if links:
         lines.append("🔗 " + " · ".join(links))
     lines.append(f"<i>⚠️ {t['nfa']}</i>")
+    return "\n".join(lines)
+
+
+def _evmw(ev, lang):
+    d = ev.get("detail", {}) or {}
+    incoming = ev.get("type") == "IN"
+    who = d.get("label") or ""
+    cid = d.get("chain") or 1
+    lines = [f"{'📥' if incoming else '📤'} <b>EVM · {'IN' if incoming else 'OUT'} {E(str(ev.get('coin') or '?'))}</b> · {E(chain_name(cid))}",
+             "👛 " + (f"<b>{E(who)}</b> · " if who else "") + f"<code>{E(ev.get('address') or '')}</code>"]
+    if ev.get("size"):
+        lines.append(f"🔢 {ev['size']:,.2f} {E(str(ev.get('coin') or ''))}")
+    if d.get("other"):
+        lines.append(f"↔️ <code>{E(str(d['other']))}</code>")
+    lines += _contract_block(tr(lang), cid, d.get("contract"))
+    lines.append("⚠️ " + ("Large incoming transfers are often airdrops/spam, not buys." if lang == "en" else "Transfer masuk besar sering airdrop/spam, bukan pembelian."))
     return "\n".join(lines)
 
 
