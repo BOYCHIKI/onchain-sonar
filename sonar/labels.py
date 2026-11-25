@@ -10,7 +10,7 @@ import time
 from .focus import B58, HEX
 from .keccak import namehash
 
-PRIO = {"user": 4, "import": 3, "gmgn": 2, "birdeye": 2, "ens": 2, "derived": 1}
+PRIO = {"user": 4, "import": 3, "gmgn": 2, "ens": 2, "derived": 1}
 KINDS = {"cex", "mm", "fund", "dev", "whale", "bot", "ens", "cluster", "smart", "kol", "other"}
 REGISTRY = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e"  # ENS registry (mainnet)
 ENS_OK = re.compile(r"^[a-z0-9][a-z0-9.-]{1,78}$")

@@ -274,6 +274,13 @@ def build_routes(app):
         from ..analysis import outcomes
         return outcomes.summary(db)
 
+    @route("GET", "/api/soldex/status")
+    def _(m, q, b):
+        from ..clients.helius import key_from_urls
+        c = cfg.get("helius")
+        return {"enabled": bool(c.get("enabled", True)), "key_found": bool(c.get("api_key") or key_from_urls(cfg.get("solana.rpc_urls", []))),
+                "cap": int(c.get("max_wallets_per_day", 40)), **(db.kv_get("sdx_status", {}) or {})}
+
     @route("GET", "/api/madeonsol/status")
     def _(m, q, b):
         cfg = app.cfg.get("madeonsol")
@@ -292,7 +299,7 @@ def build_routes(app):
     def _(m, q, b):
         from ..analysis import rank
         return rank.leaderboard(db, (q.get("platform") or ["all"])[0], (q.get("window") or ["30d"])[0], int((q.get("limit") or ["50"])[0]),
-                                include_bots=(q.get("bots") or ["0"])[0] == "1")
+                                include_bots=(q.get("bots") or ["0"])[0] == "1", sort=(q.get("sort") or ["pnl"])[0])
 
     @route("GET", "/api/wallet-groups")
     def _(m, q, b):
@@ -407,9 +414,7 @@ def build_routes(app):
         _need(contract and chain, "chain dan contract wajib diisi")
         c = intel.case(db, chain, contract)
         _need(c, "Token belum dikenal Sonar. Pindai dulu dari halaman Solana/Pembeli Awal.", 404)
-        bc = cfg.get("birdeye")
-        c["map"] = {"ready": bool(bc.get("enabled") and bc.get("api_key")) and c["chain"] == "solana", "solana": c["chain"] == "solana",
-                    "pages": max(1, min(int(bc.get("map_pages", 3)), 5))}
+        c["map"] = {"ready": bool(app.helius_key()) and c["chain"] == "solana", "solana": c["chain"] == "solana", "top": 300}
         return c
 
     @route("GET", "/api/intel/map")
@@ -433,21 +438,6 @@ def build_routes(app):
             raise ApiError(429 if str(e) == "rate_limited" else 502, str(e))
         except Exception as e:  # noqa: BLE001
             raise ApiError(502, "chart_failed")
-
-    @route("GET", "/api/birdeye")
-    def _(m, q, b):
-        from ..workers import birdeye as bw
-        c = cfg.get("birdeye")
-        return {"enabled": bool(c.get("enabled")), "configured": bool(c.get("api_key")), "used": bw.usage(db), "budget": c.get("monthly_cu_budget"),
-                "last": db.kv_get("birdeye_last", 0), "top": db.kv_get("birdeye_top", [])[:20]}
-
-    @route("POST", "/api/birdeye/run")
-    def _(m, q, b):
-        from ..workers import birdeye as bw
-        try:
-            return bw.process_birdeye(app, force=True)
-        except Exception as e:  # noqa: BLE001
-            raise ApiError(502, str(e))
 
     @route("GET", "/api/notes")
     def _(m, q, b):

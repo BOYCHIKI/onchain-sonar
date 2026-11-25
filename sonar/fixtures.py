@@ -220,9 +220,8 @@ class FixtureTransport:
         self.mm_full = True     # False: sembunyikan transfer NEWT (simulasi sebelum sinyal)
         self.calls = []
         self.gmgn_requests, self.gmgn_data, self.gmgn_fail = [], {}, 0
-        self.birdeye_requests, self.birdeye_data, self.birdeye_fail = [], [], 0
-        self.birdeye_holders = []
         self.gt_ohlcv_calls, self.gt_ohlcv_fail = [], 0
+        self.helius_requests, self.helius_accounts, self.helius_fail, self.helius_total = [], [], 0, 0
         self.hl_term_calls, self.hl_term_fail = [], 0
         self.openai_requests, self.openai_fail, self.openai_reject = [], 0, []
         self.anthropic_requests, self.anthropic_fail = [], 0
@@ -336,6 +335,18 @@ class FixtureTransport:
                     return ok(self.gt_override[m.group(1)])
                 if m:
                     return ok(load(f"gt_new_pools_{m.group(1)}.json"))
+            if u.netloc == "mainnet.helius-rpc.com":                    # Helius DAS getTokenAccounts (peta pemegang)
+                try:
+                    rb = json.loads(body) if body else {}
+                except ValueError:
+                    rb = {}
+                self.helius_requests.append({"query": q, "body": rb})
+                if self.helius_fail:
+                    return ok({"jsonrpc": "2.0", "error": {"code": -32000, "message": "nope"}, "id": "sonar"})
+                pr = rb.get("params") or {}
+                pg, lim = int(pr.get("page") or 1), int(pr.get("limit") or 1000)
+                rows = self.helius_accounts[(pg - 1) * lim: pg * lim]
+                return ok({"jsonrpc": "2.0", "id": "sonar", "result": {"total": self.helius_total or len(self.helius_accounts), "limit": lim, "page": pg, "token_accounts": rows}})
             if u.netloc == "stats-data.hyperliquid.xyz":
                 return ok(load("hl_leaderboard.json"))
             if u.netloc == "api.github.com":
@@ -357,15 +368,6 @@ class FixtureTransport:
                 if q.get("apikey") in self.es_invalid:
                     return ok({"status": "0", "message": "NOTOK", "result": "Invalid API Key"})
                 return ok(self._etherscan(q))
-            if u.netloc == "public-api.birdeye.so":
-                self.birdeye_requests.append({"path": u.path, "query": q, "headers": dict(headers or {})})
-                if self.birdeye_fail:
-                    return ok({"success": False, "message": "nope"}, self.birdeye_fail)
-                if u.path.endswith("/token/holder"):
-                    off, lim = int(q.get("offset", 0)), int(q.get("limit", 10))
-                    return ok({"success": True, "data": {"holder": len(self.birdeye_holders), "top10HoldPercent": 30.0,
-                                                         "items": list(self.birdeye_holders[off:off + lim])}})
-                return ok({"success": True, "data": list(self.birdeye_data)})
             if u.netloc in ("assets.geckoterminal.com", "app.hyperliquid.xyz"):
                 self.logo_calls.append(url)
                 raw, ct = self.logo_files.get(url, (b"<html>spa fallback</html>", "text/html")) if u.netloc == "app.hyperliquid.xyz" else self.logo_files.get(url, (None, None))

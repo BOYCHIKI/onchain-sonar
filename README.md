@@ -178,13 +178,13 @@ python3 tools/make_fixtures.py # (opsional) bangun ulang fixture
 
 ## Halaman Intel, Terminal, dan AI thesis
 
-- **Intel**: *case file* per token (skor risiko, bukti bertingkat, grafik harga TradingView Lightweight Charts, peta gelembung wallet, linimasa). Peta pemegang lengkap (hingga 300) butuh kunci Birdeye gratis (30 CU/halaman, cache 6 jam, tunduk pada anggaran CU bulanan).
+- **Intel**: *case file* per token (skor risiko, bukti bertingkat, grafik harga TradingView Lightweight Charts, peta gelembung wallet, linimasa). Peta pemegang lengkap (hingga 300 terbesar) memakai Helius DAS `getTokenAccounts` (kunci diambil dari URL RPC Helius; cache 6 jam; hanya bila akun token <= 5000).
 - **Terminal (Hyperliquid)**: grafik, funding, OI, **peta likuidasi dari paus yang dipantau** (bukan seluruh pasar), dan **heatmap order book yang direkam Sonar sendiri** (`terminal.heat_coins`, 1 snapshot/menit, disimpan 7 hari). Hyperliquid tidak punya riwayat order book, jadi heatmap kosong di awal; `l2Book` hanya 20 level per sisi.
 - **Dashboard yang bisa diatur**: tombol *Customize* (Beranda, Intel, Terminal) untuk memilih panel, menyeret urutan, dan mengubah lebar. Disimpan di `localStorage` per browser.
 - **AI thesis (OpenAI, opsional)**: mati secara default. Isi kunci di Pengaturan, lalu aktifkan. Hanya **fakta agregat** yang dikirim (tanpa alamat wallet, label, nama token, atau kunci); tombol *Pratinjau* menampilkan isi persisnya dan bisa dipakai sebelum AI diaktifkan. Ada cache 30 menit dan batas panggilan harian. Hasilnya observasi, bukan saran beli/jual, dan bisa keliru.
 - Pustaka grafik di-*vendor* di `static/vendor/lightweight-charts/` (verifikasi hash dijelaskan di README di sana; tes mematok SHA-256-nya).
 
-Sumber data tambahan yang diverifikasi dari dokumentasi/respons nyata: Hyperliquid `candleSnapshot`, `l2Book` (+`nSigFigs`), `fundingHistory`, `metaAndAssetCtxs`; GeckoTerminal `ohlcv`; Birdeye `wallet/v2/leaderboard` dan `defi/v3/token/holder`; GMGN OpenAPI (dari kode CLI resmi). **Belum diuji dengan kunci sungguhan:** OpenAI, Birdeye, GMGN.
+Sumber data tambahan yang diverifikasi dari dokumentasi/respons nyata: Hyperliquid `candleSnapshot`, `l2Book` (+`nSigFigs`), `fundingHistory`, `metaAndAssetCtxs`; GeckoTerminal `ohlcv`; Helius DAS `getTokenAccounts` dan riwayat transaksi SWAP; MadeOnSol `kol/leaderboard`; GMGN OpenAPI (dari kode CLI resmi). **Belum diuji dengan kunci sungguhan:** OpenAI, GMGN.
 
 ## Keterbatasan (baca ini)
 

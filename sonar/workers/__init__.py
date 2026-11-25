@@ -1,5 +1,4 @@
 from .alerts import AlertWorker
-from .birdeye import BirdeyeWorker
 from .evmwatch import EvmWatchWorker
 from .github import GitHubWorker, MMWorker
 from .gmgn import GmgnWorker
@@ -10,6 +9,7 @@ from .hl_listing import HLListingWorker
 from .hl_quality import HLOutcomeWorker, HLQualityWorker
 from .market_alerts import MarketAlertWorker
 from .madeonsol import MadeOnSolWorker
+from .soldex import SolDexWorker
 from .memes import MemeOutcomeWorker, MemeWorker
 from .ops import BackupWorker, HealthWorker
 from .solana import SolScanWorker, SolTrackWorker
@@ -27,8 +27,6 @@ def build_workers(app):
         ws += [HLLeaderboardWorker(app), HLPollWorker(app), HLQualityWorker(app), HLOutcomeWorker(app), HLListingWorker(app)]
         if app.cfg.get("hyperliquid.realtime"):
             ws.append(HLWebSocketWorker(app))
-    if on.get("birdeye", True):
-        ws.append(BirdeyeWorker(app))
     if on.get("gmgn", True):
         ws.append(GmgnWorker(app))
     if on.get("github"):
@@ -39,6 +37,8 @@ def build_workers(app):
         ws.append(TokenWorker(app))
     if on.get("solana"):
         ws += [SolScanWorker(app), SolTrackWorker(app)]
+    if on.get("soldex", True):
+        ws.append(SolDexWorker(app))
     if on.get("madeonsol", True):
         ws.append(MadeOnSolWorker(app))
     if on.get("evmwatch", True):

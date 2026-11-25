@@ -8,6 +8,7 @@ $OutDir = (Resolve-Path $OutDir).Path
 $prof = Join-Path $env:TEMP "sonar-shots-profile"   # profil terpisah supaya tidak bentrok dengan Edge yang sedang terbuka
 $q = "?theme=light&lang=en"
 $shots = @(
+  @("00-daily-ranking-card", "static/daily.html", 1080, 1280),
   @("01-home", "$q#/beranda", 1440, 1010),
   @("02-narratives-list", "$q&sheet=narr#/beranda", 1280, 820),
   @("03-narratives-detail", "$q&sheet=narr&item=1#/beranda", 1280, 820),

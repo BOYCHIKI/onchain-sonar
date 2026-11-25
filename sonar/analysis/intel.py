@@ -302,49 +302,41 @@ def _groups(row):
 
 
 def full_map(app, mint, refresh=False, now=None):
-    """Peta pemegang token Solana. Dasar: graf case file (RPC, ~30 wallet). Bila Birdeye (tier gratis) aktif: ditambah hingga
-    map_pages x 100 pemegang per DOMPET (30 CU/halaman, cache 6 jam, tunduk pada anggaran CU bulanan yang sama dengan leaderboard)."""
+    """Peta pemegang token Solana. Dasar: graf case file (RPC, ~30 wallet). Bila kunci Helius tersedia: ditambah hingga 300 pemegang
+    terbesar per DOMPET lewat DAS getTokenAccounts (cache 6 jam). DAS tidak terurut saldo, jadi daftar penuh hanya diambil bila akun token <= 5000;
+    token yang lebih ramai tetap memakai grafik RPC dan diberi tanda too_many."""
     from .. import labels
-    from ..clients.birdeye import CU_HOLDERS, BirdeyeError
-    from ..workers import birdeye as bw
+    from ..clients.helius import HeliusError
     now = now or time.time()
     db = app.db
     base = case_solana(db, mint, now)
     if base is None:
         return None
-    row = db.one("SELECT supply, creator FROM sol_tokens WHERE mint=?", (mint,))
+    row = db.one("SELECT supply, creator, decimals FROM sol_tokens WHERE mint=?", (mint,))
     full = db.one("SELECT bundle, links, creator FROM sol_tokens WHERE mint=?", (mint,))
     groups = _groups(full)
-    cfg = app.cfg.get("birdeye")
-    ready = bool(cfg.get("enabled") and cfg.get("api_key"))
-    out = {"source": "rpc", "ready": ready, "total": None, "cu": 0, "cached_at": None, "budget_hit": False, "error": None}
+    ready = bool(app.helius_key())
+    out = {"source": "rpc", "ready": ready, "total": None, "cu": 0, "cached_at": None, "budget_hit": False, "error": None, "too_many": False}
     key = f"holders_full:{mint}"
     hit = db.kv_get(key)
     rows, total = None, None
     if hit and not refresh and now - hit["ts"] < MAP_TTL:
         rows, total = hit["rows"], hit["total"]
-        out.update(source="birdeye", cached_at=hit["ts"])
+        out.update(source="helius", cached_at=hit["ts"])
     elif ready:
-        pages, got = max(1, min(int(cfg.get("map_pages", 3)), 5)), []
-        for i in range(pages):
-            if not bw.can_spend(db, cfg, CU_HOLDERS, now):
-                out["budget_hit"] = True
-                break
-            try:
-                r = app.birdeye().holders(mint, 100, i * 100)
-            except BirdeyeError as e:
-                out["error"] = str(e)
-                break
-            bw.spend(db, CU_HOLDERS, now)
-            out["cu"] += CU_HOLDERS
-            got += r["items"]
-            total = r["holder"]
-            if len(r["items"]) < 100:
-                break
-        if got:
-            rows = got
-            db.kv_set(key, {"ts": now, "rows": got, "total": total})
-            out.update(source="birdeye", cached_at=now)
+        try:
+            r = app.helius().holders(mint, row["decimals"] or 0)
+        except HeliusError as e:
+            out["error"] = str(e)
+        except Exception as e:  # noqa: BLE001 - peta penuh hanya tambahan; gagal = tetap tampilkan grafik RPC
+            out["error"] = type(e).__name__
+        else:
+            if r is None:
+                out["too_many"] = True
+            elif r["items"]:
+                rows, total = r["items"], r["holder"]
+                db.kv_set(key, {"ts": now, "rows": rows, "total": total})
+                out.update(source="helius", cached_at=now)
     nodes = {n["id"]: dict(n) for n in base["graph"]["nodes"] if n["type"] != "token"}
     edges = [e for e in base["graph"]["edges"] if e["kind"] != "holds" and e["target"] != "token"]
     if rows:
@@ -356,7 +348,7 @@ def full_map(app, mint, refresh=False, now=None):
                 n["pct"] = pct
             else:
                 nodes[x["owner"]] = {"id": x["owner"], "type": GROUP_POOL if i == 0 and (pct or 0) >= 30 else "holder", "label": _short(x["owner"]), "pct": pct}
-            nodes[x["owner"]]["usd"] = x["usd"]
+            nodes[x["owner"]]["usd"] = x.get("usd")
     lm = labels.label_map(db)
     for n in nodes.values():
         n["group"] = groups.get(n["id"]) or (GROUP_POOL if n["type"] == "pool" else None)

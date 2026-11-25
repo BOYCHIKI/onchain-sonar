@@ -300,7 +300,21 @@ function outcomesBody(d) {
 }
 
 /* ---------- Dompet: Dev / Bot / Smart money / Whale dipisah dan diberi alasan ---------- */
-let WL_CAT = null, WL_PLAT = "all", WL_WIN = "30d";
+/* skor kualitas di peringkat: lencana huruf + tooltip rincian (win rate, token ditutup, ROI, profit factor, masuk awal, parsial) */
+function rkScore(r) {
+  if (r.score == null) return `<span class="muted">—</span>`;
+  const d = r.detail || {}, tip = [];
+  if (d.win_rate != null) tip.push(`${T("rk.t.win")} ${(d.win_rate * 100).toFixed(0)}%`);
+  if (d.tokens != null) tip.push(`${T("rk.t.tokens")} ${d.tokens}`);
+  if (d.roi != null) tip.push(`ROI ${(d.roi * 100).toFixed(0)}%`);
+  if (d.profit_factor != null) tip.push(`PF ${Number(d.profit_factor).toFixed(1)}`);
+  if (d.early_pct != null) tip.push(`${T("rk.t.early")} ${(d.early_pct * 100).toFixed(0)}%`);
+  if (d.top_win_share != null) tip.push(`${T("rk.t.top")} ${(d.top_win_share * 100).toFixed(0)}%`);
+  if (d.partial) tip.push(T("rk.t.partial"));
+  const cls = { A: "b-tinggi", B: "b-tinggi", C: "b-sedang", D: "b-rendah" }[r.grade] || "b-rendah";
+  return `<span class="badge ${cls}" title="${esc(tip.join(" · "))}">${esc(r.grade)} ${Math.round(r.score)}</span>`;
+}
+let WL_CAT = null, WL_PLAT = "all", WL_WIN = "30d", WL_SORT = "pnl";
 async function pgDompet() {
   const d = await api("/api/wallet-groups?limit=100");
   const order = ["rank", "smart", "whale", "dev", "bot"];
@@ -308,14 +322,15 @@ async function pgDompet() {
   const icon = { rank: "🏆", dev: "👨‍💻", bot: "🤖", smart: "🧠", whale: "🐋" };
   let rk = null;
   const rankCount = () => rk ? Object.values(rk.counts).reduce((a, b) => a + b, 0) : "…";
-  const loadRank = async () => { rk = await api(`/api/rank?platform=${WL_PLAT}&window=${WL_WIN}&limit=100`); };
+  const loadRank = async () => { rk = await api(`/api/rank?platform=${WL_PLAT}&window=${WL_WIN}&limit=100&sort=${WL_SORT}`); };
   const rankTable = () => {
     if (!rk) return `<div class="empty">…</div>`;
     const plats = [["all", T("rk.all")], ...Object.entries(rk.platforms).map(([k, v]) => [k, v])], wins = [["7d", "7D"], ["30d", "30D"], ["all", T("pf.all")]];
     const bar = `<div class="wl-filters"><div class="ws-tabs">${plats.map(([k, l]) => `<button class="ws-tab ${k === WL_PLAT ? "on" : ""}" data-pl="${k}" type="button">${esc(l)}${k !== "all" ? ` <span class="mono">${rk.counts[k] ?? 0}</span>` : ""}</button>`).join("")}</div>
-      <div class="ws-tabs">${wins.map(([k, l]) => `<button class="ws-tab ${k === WL_WIN ? "on" : ""}" data-wn="${k}" type="button">${l}</button>`).join("")}</div></div>`;
-    const rows = rk.rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>${T("wl.wallet")}</th><th>${T("rk.platform")}</th><th class="r">${T("rk.profit")} ${WL_WIN === "all" ? T("pf.all") : WL_WIN.toUpperCase()}</th><th class="r">${T("pf.equity")}</th><th>${T("rk.where")}</th><th></th></tr></thead><tbody>${rk.rows.map(r =>
-      `<tr class="click" ${r.href ? `data-h="${esc(r.href)}"` : ""}><td class="mono">${r.rank}</td><td>${r.name ? `<b>${esc(r.name)}</b><div class="addr">${esc(short(r.address, 5))}</div>` : `<b class="mono">${esc(short(r.address, 5))}</b>`}</td><td><span class="badge b-tinggi">${esc(r.platform_name)}</span></td><td class="r mono ${r.pnl >= 0 ? "pos" : "neg"}">${usd(r.pnl)}</td><td class="r mono">${r.equity == null ? "—" : usd(r.equity)}</td><td>${r.coins.length ? r.coins.map(c => `<span class="chip">${esc(c)}</span>`).join(" ") : `<span class="muted">${esc(r.platform_name)}</span>`}</td><td class="r">${r.tracked ? `<span class="muted">✓ ${T("rk.tracked")}</span>` : `<button class="btn ghost sm" data-track="${esc(r.address)}" data-pl="${r.platform}" type="button">+ ${T("rk.track")}</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("rk.empty")}</div>`;
+      <div class="ws-tabs">${wins.map(([k, l]) => `<button class="ws-tab ${k === WL_WIN ? "on" : ""}" data-wn="${k}" type="button">${l}</button>`).join("")}</div>
+      <div class="ws-tabs">${[["pnl", T("rk.sortpnl")], ["score", T("rk.sortscore")]].map(([k, l]) => `<button class="ws-tab ${k === WL_SORT ? "on" : ""}" data-so="${k}" type="button">${l}</button>`).join("")}</div></div>`;
+    const rows = rk.rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>${T("wl.wallet")}</th><th>${T("rk.platform")}</th><th class="r">${T("rk.profit")} ${WL_WIN === "all" ? T("pf.all") : WL_WIN.toUpperCase()}</th><th class="r">${T("pf.equity")}</th><th>${T("rk.score")}</th><th>${T("rk.where")}</th><th></th></tr></thead><tbody>${rk.rows.map(r =>
+      `<tr class="click" ${r.href ? `data-h="${esc(r.href)}"` : ""}><td class="mono">${r.rank}</td><td>${r.name ? `<b>${esc(r.name)}</b><div class="addr">${esc(short(r.address, 5))}</div>` : `<b class="mono">${esc(short(r.address, 5))}</b>`}</td><td><span class="badge b-tinggi">${esc(r.platform_name)}</span></td><td class="r mono ${r.pnl >= 0 ? "pos" : "neg"}">${usd(r.pnl)}</td><td class="r mono">${r.equity == null ? "—" : usd(r.equity)}</td><td>${rkScore(r)}</td><td>${r.coins.length ? r.coins.map(c => `<span class="chip">${esc(c)}</span>`).join(" ") : `<span class="muted">${esc(r.platform_name)}</span>`}</td><td class="r">${r.tracked ? `<span class="muted">✓ ${T("rk.tracked")}</span>` : `<button class="btn ghost sm" data-track="${esc(r.address)}" data-pl="${r.platform}" type="button">+ ${T("rk.track")}</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("rk.empty")}</div>`;
     return `${bar}${rows}<p class="muted" style="font-size:11.5px;margin:12px 0 0">${T("rk.note")}</p>`;
   };
   const draw = () => {
@@ -328,6 +343,7 @@ async function pgDompet() {
     view.querySelectorAll(".wl-cat").forEach(b => b.onclick = async () => { WL_CAT = b.dataset.c; if (WL_CAT === "rank" && !rk) await loadRank(); draw(); });
     view.querySelectorAll("[data-pl]:not([data-track])").forEach(b => b.onclick = async () => { WL_PLAT = b.dataset.pl; await loadRank(); draw(); });
     view.querySelectorAll("[data-wn]").forEach(b => b.onclick = async () => { WL_WIN = b.dataset.wn; await loadRank(); draw(); });
+    view.querySelectorAll("[data-so]").forEach(b => b.onclick = async () => { WL_SORT = b.dataset.so; await loadRank(); draw(); });
     view.querySelectorAll("[data-track]").forEach(b => b.onclick = async e => {
       e.stopPropagation();
       try { await api(b.dataset.pl.startsWith("solana") ? "/api/sol/wallets" : "/api/wallets", { method: "POST", body: JSON.stringify({ address: b.dataset.track }) }); toast(T("rk.added")); await loadRank(); draw(); } catch (err) { toast(err.message); }
@@ -602,7 +618,6 @@ function mosStatus(s) {
 }
 async function pgSettings() {
   const c = await api("/api/config"), { whales } = await api("/api/whales"); IDR = c.idr_rate;
-  const bd = await api("/api/birdeye").catch(() => ({ top: [], used: 0, budget: 0, last: 0 }));
   const mos = await api("/api/madeonsol/status").catch(() => ({}));
   const H = c.hyperliquid, f = (id, label, val, type = "text", extra = "") => `<div><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(val)}" ${extra}></div>`;
   view.innerHTML = `<div class="head"><div><h1>${T("set.title")}</h1><p class="sub">${T("set.sub")}</p></div><button class="btn" id="save">${T("set.save")}</button></div>
@@ -627,11 +642,6 @@ async function pgSettings() {
     <div style="margin-top:10px;max-width:320px"><label>${T("set.aiprov")}</label><select id="ai_prov"><option value="openai" ${c.ai.provider !== "anthropic" ? "selected" : ""}>OpenAI (GPT)</option><option value="anthropic" ${c.ai.provider === "anthropic" ? "selected" : ""}>Anthropic (Claude)</option></select></div>
     <div class="fields" style="margin-top:10px">${f("ai_key", T("set.aikey"), c.ai.api_key, "password", 'autocomplete="off"')}${f("ai_model", T("set.aimodel"), c.ai.model)}${f("ai_ckey", T("set.claudekey"), c.ai.claude_key, "password", 'autocomplete="off"')}${f("ai_cmodel", T("set.claudemodel"), c.ai.claude_model)}${f("ai_lim", T("set.ailim"), c.ai.daily_limit, "number")}</div>
     <p style="margin:10px 0 0"><button class="btn ghost sm" type="button" id="ai_test">${T("set.aitest")}</button> <span id="ai_st" class="muted" style="font-size:12.5px"></span></p></div>
-  <div class="card" style="margin-top:16px"><h2>${T("set.bd")}</h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("set.bdsub")}</p>
-    <label class="toggle"><input type="checkbox" id="bd_on" ${c.birdeye.enabled ? "checked" : ""}> ${T("set.bdon")}</label>
-    <div class="fields" style="margin-top:10px">${f("bd_key", T("set.bdkey"), c.birdeye.api_key, "password", 'autocomplete="off"')}${f("bd_int", T("set.bdint"), c.birdeye.interval)}${f("bd_mt", T("set.bdmt"), c.birdeye.min_trade, "number")}${f("bd_bud", T("set.bdbud"), c.birdeye.monthly_cu_budget, "number")}</div>
-    <p class="muted" style="margin:10px 0 6px;font-size:12.5px">${T("set.bdused", bd.used || 0, bd.budget || 0)} <button class="btn ghost sm" id="bd_run" type="button">${T("set.bdrun")}</button></p>
-    ${(bd.top || []).length ? `<div class="tw"><table><tbody>${bd.top.slice(0, 10).map(t => `<tr><td class="mono">#${t.rank}</td><td class="mono">${short(t.owner, 5)}</td><td class="r ${pnlc(t.realized_pnl)}">${money(t.realized_pnl)}</td><td class="r mono">${t.trade_count}</td><td class="r"><button class="btn ghost sm" type="button" data-bf="${t.owner}" data-br="${t.rank}">⭐</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${T("set.bdempty")}</div>`}</div>
   <div class="card" style="margin-top:16px"><h2>${T("set.mos")}</h2><p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T("set.mossub")}</p>
     <label class="toggle"><input type="checkbox" id="mos_on" ${c.madeonsol.enabled ? "checked" : ""}> ${T("set.moson")}</label>
     <div class="fields" style="margin-top:10px">${f("mos_key", T("set.moskey"), c.madeonsol.api_key, "password", 'autocomplete="off" placeholder="msk_..."')}${f("mos_lim", T("set.moslim"), c.madeonsol.limit, "number")}</div>
@@ -661,7 +671,6 @@ async function pgSettings() {
         telegram: { bot_token: $("#t_tok").value, chat_id: $("#t_chat").value.trim(), min_notional_usd: n("#t_min"), max_per_minute: n("#t_rate"), min_quality: n("#t_minq"), kirim_sinyal: $("#t_sig").checked, kirim_dev: $("#t_dev").checked, lang: $("#t_lang").value, thread_mode: $("#t_thread").value, silent_below_score: n("#t_ss"), silent_below_usd: n("#t_su"), kirim_sol: $("#s_ksol").checked }, solana: { rpc_urls: $("#s_rpcs").value.split("\n").map(x => x.trim()).filter(Boolean), rpc_strategy: $("#s_strat").value, min_trade_usd: n("#s_min"), min_alert_usd: n("#s_alert"), auto_scan: $("#s_auto").checked }, dev: { min_exit_pct: n("#d_exit") }, memes: { networks: $("#m_net").value.split(",").map(x => x.trim()).filter(Boolean), min_liquidity_usd: n("#m_liq"), signal_min_liquidity_usd: n("#m_sig"), auto_scan: $("#m_auto").checked },
         ai: { enabled: $("#ai_on").checked, provider: $("#ai_prov").value, api_key: $("#ai_key").value, model: $("#ai_model").value.trim(), claude_key: $("#ai_ckey").value, claude_model: $("#ai_cmodel").value.trim(), daily_limit: n("#ai_lim") },
         madeonsol: { enabled: $("#mos_on").checked, api_key: $("#mos_key").value, limit: n("#mos_lim") },
-        birdeye: { enabled: $("#bd_on").checked, api_key: $("#bd_key").value, interval: $("#bd_int").value.trim(), min_trade: n("#bd_mt"), monthly_cu_budget: n("#bd_bud") },
         gmgn: { enabled: $("#gm_on").checked, api_key: $("#gm_key").value, chains: $("#gm_ch").value.split(",").map(x => x.trim()).filter(Boolean), cluster_min_wallets: n("#gm_n"), min_trade_usd: n("#gm_usd"), auto_watch: $("#gm_aw").checked },
         github: { token: $("#g_tok").value, poll_seconds: n("#g_poll"), repos }, etherscan: { api_key: $("#e_key").value, api_keys: $("#e_keys").value.split("\n").map(x => x.trim()).filter(Boolean), chain_ids: $("#e_ch").value.split(",").map(x => +x.trim()).filter(Boolean) }, mm_wallets: mm } });
       toast(T("set.saved")); statusChip();
@@ -680,8 +689,6 @@ async function pgSettings() {
     catch (x) { st.textContent = x.message; toast(x.message, true); return; }
     api("/api/madeonsol/status").then(s => { st.textContent += " · " + mosStatus(s); }).catch(() => { });
   };
-  $("#bd_run").onclick = async () => { try { const r = await api("/api/birdeye/run", { method: "POST", body: {} }); toast(r.skipped ? T("set.bdskip", r.skipped) : T("set.bddone", r.rows, r.labelled)); pgSettings(); } catch (x) { toast(x.message, true); } };
-  view.querySelectorAll("[data-bf]").forEach(b => b.onclick = async () => { try { await api("/api/focus", { method: "POST", body: { address: b.dataset.bf, label: "Birdeye #" + b.dataset.br } }); toast(T("fc.added")); } catch (x) { toast(x.message, true); } });
   $("#tt").onclick = async () => { try { await api("/api/telegram/test", { method: "POST", body: {} }); toast(T("set.tsent")); } catch (e) { toast(e.message, true); } };
   $("#aw").onsubmit = async e => { e.preventDefault(); try { await api("/api/wallets", { method: "POST", body: { address: $("#aw_a").value.trim(), label: $("#aw_l").value } }); toast(T("set.added")); pgSettings(); } catch (x) { toast(x.message, true); } };
   view.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => { await api("/api/wallets/" + b.dataset.sv, { method: "PATCH", body: { label: view.querySelector(`[data-lbl="${b.dataset.sv}"]`).value } }); toast(T("set.saveds")); });

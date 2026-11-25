@@ -5,7 +5,6 @@ import time
 
 from .clients.etherscan import EtherscanClient
 from .clients.geckoterminal import GeckoTerminalClient
-from .clients.birdeye import BirdeyeClient
 from .clients.github import GitHubClient
 from .clients.gmgn import GmgnClient
 from .clients.anthropic import AnthropicClient
@@ -31,12 +30,13 @@ class App:
         self._gh_http = mk(min_interval=0.0 if transport else 0.5)
         self._gh = None
         self._es_http = mk(min_interval=0.0 if transport else cfg.get("etherscan.min_interval", 0.35))
-        self._birdeye_http = mk(min_interval=0.0 if transport else 1.1, retries=1)
         self._openai_http = mk(min_interval=0.0 if transport else 0.5, retries=1, timeout=90)
         self._anthropic_http = mk(min_interval=0.0 if transport else 0.5, retries=1, timeout=90)
         self._gmgn_http = mk(min_interval=0.0 if transport else 0.3, retries=1)
         self._tg_http = mk(min_interval=0.0 if transport else 1.1, retries=2)
+        self._helius_http = mk(min_interval=0.0 if transport else 0.6, retries=1, timeout=60)
         self._mos_http = mk(min_interval=0.0 if transport else 1.0, retries=1)
+        self._ds_http = mk(min_interval=0.0 if transport else 0.25, retries=1)
         self._bs_http = mk(min_interval=0.0 if transport else 1.0, retries=1)
         self._gt = GeckoTerminalClient(mk(min_interval=0.0 if transport else 2.1))
         self._sol_pool = RpcPool([], http=Http(transport=transport, sleep=sleep, retries=0), min_interval=0.0 if transport else 0.25, sleep=sleep)
@@ -90,8 +90,18 @@ class App:
         return TelegramClient(self.cfg.get("telegram.bot_token", ""), self.cfg.get("telegram.chat_id", ""),
                               http=self._tg_http)
 
-    def birdeye(self):
-        return BirdeyeClient(self.cfg.get("birdeye.api_key", ""), http=self._birdeye_http)
+    def dexscreener(self):
+        from .clients.dexscreener import DexScreenerClient
+        return DexScreenerClient(self._ds_http)
+
+    def helius_key(self):
+        """Kunci Helius: helius.api_key, atau diambil dari URL RPC Helius di solana.rpc_urls."""
+        from .clients.helius import key_from_urls
+        return self.cfg.get("helius.api_key", "") or key_from_urls(self.cfg.get("solana.rpc_urls", []))
+
+    def helius(self):
+        from .clients.helius import HeliusClient
+        return HeliusClient(self.helius_key(), self._helius_http)
 
     def openai(self):
         return OpenAIClient(self.cfg.get("ai.api_key", ""), http=self._openai_http)

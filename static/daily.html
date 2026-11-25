@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>Daily ranking card</title>
+<style>
+:root{--ink:#0f1113;--mut:#555b62;--dim:#7b8189;--pos:#15803d;--neg:#dc2626;--line:rgba(15,17,19,.09)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{width:1080px;min-height:1350px;color:var(--ink);font:16px/1.45 "Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#e6e8ea url(/static/silk.svg) center/cover no-repeat;padding:48px;-webkit-font-smoothing:antialiased}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.14em;font-size:15px}
+.brand svg{width:34px;height:34px}
+h1{margin:14px 0 0;font-size:46px;line-height:1.05;letter-spacing:-.035em}
+.date{font:600 15px ui-monospace,Consolas,monospace;color:var(--mut);text-align:right}
+.sec{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(255,255,255,.6));border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:26px 30px 10px;margin-bottom:24px;box-shadow:0 30px 60px -34px rgba(40,44,50,.5),inset 0 1.5px 1px #fff}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sh h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.sh span{color:var(--dim);font-size:13px}
+.row{display:grid;grid-template-columns:44px 1fr 190px 220px;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0f1113;color:#fff;font:700 15px ui-monospace,Consolas,monospace}
+.rk.g{background:linear-gradient(135deg,#f5d36b,#c9961a)}.rk.s{background:linear-gradient(135deg,#d7dbe0,#8e959d)}.rk.b{background:linear-gradient(135deg,#e0a577,#a2642f)}
+.nm b{font-size:19px;letter-spacing:-.01em}.nm small{display:block;color:var(--dim);font:13px ui-monospace,Consolas,monospace}
+.pnl{text-align:right;font:700 24px ui-monospace,Consolas,monospace;color:var(--pos);letter-spacing:-.03em}
+.pnl small{display:block;color:var(--dim);font:500 12px "Segoe UI",system-ui,sans-serif;letter-spacing:0}
+.meta{color:var(--mut);font-size:14px;text-align:right}
+.chip{display:inline-block;padding:2px 9px;margin-left:5px;border-radius:99px;background:rgba(15,17,19,.07);font:600 12px ui-monospace,Consolas,monospace}
+.empty{padding:22px 0;color:var(--dim)}
+.foot{margin-top:6px;color:var(--mut);font-size:13px;line-height:1.55;padding:0 6px}
+.foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12" stroke="#0f1113" stroke-opacity=".3" stroke-width="2"/><circle cx="16" cy="16" r="7" stroke="#0f1113" stroke-opacity=".7" stroke-width="2"/><path d="M16 16L24.5 8.5" stroke="#0f1113" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#0f1113"/></svg>ONCHAIN SONAR</div>
+    <h1>Daily smart-money<br>ranking</h1>
+  </div>
+  <div class="date" id="date"></div>
+</div>
+<div id="secs"></div>
+<p class="foot"><b>How to read this:</b> realized profit over the last 30 days, from public data. Big profit can come from luck, bots or one huge trade, so treat it as a lead to research, not a signal. Not financial advice.</p>
+<script>
+const q = new URLSearchParams(location.search), TOP = +q.get("top") || 5, WIN = q.get("window") || "30d";
+const usd = v => { const a = Math.abs(v), s = v < 0 ? "-" : "+"; return s + "$" + (a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e3 ? (a / 1e3).toFixed(1) + "K" : a.toFixed(0)); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = a => a.length > 14 ? a.slice(0, 6) + "…" + a.slice(-4) : a;
+const medal = i => ["g", "s", "b"][i] || "";
+const SECTIONS = [
+  { platform: "hyperliquid", title: "Hyperliquid perps", sub: "top traders by 30-day realized PnL (market makers removed)",
+    meta: r => `${r.equity != null ? "Account " + usd(r.equity).replace("+", "") : ""}${r.score != null ? `<span class="chip">${r.grade} ${Math.round(r.score)}</span>` : ""}${r.coins.length ? "<br>" + r.coins.map(c => `<span class="chip">${esc(c)}</span>`).join("") : ""}` },
+  { platform: "solana_kol", title: "Solana DEX traders", sub: "top KOL wallets by 30-day PnL (MadeOnSol)",
+    meta: r => `${(r.detail && r.detail.source) ? "" : ""}Solana DEX` },
+];
+async function load() {
+  document.getElementById("date").innerHTML = new Date().toISOString().slice(0, 10) + "<br>UTC · last " + WIN.replace("d", " days");
+  const out = [];
+  for (const s of SECTIONS) {
+    let rows = [];
+    try { rows = (await (await fetch(`/api/rank?platform=${s.platform}&window=${WIN}&limit=${TOP}`)).json()).rows || []; } catch (e) { rows = []; }
+    out.push(`<section class="sec"><div class="sh"><h2>${s.title}</h2><span>${s.sub}</span></div>${rows.length ? rows.map((r, i) =>
+      `<div class="row"><div class="rk ${medal(i)}">${i + 1}</div><div class="nm"><b>${esc(r.name || short(r.address))}</b><small>${esc(r.name ? short(r.address) : r.platform_name)}</small></div>
+       <div class="pnl">${usd(r.pnl)}<small>30-day profit</small></div><div class="meta">${s.meta(r)}</div></div>`).join("") : `<div class="empty">No data yet.</div>`}</section>`);
+  }
+  document.getElementById("secs").innerHTML = out.join("");
+  document.body.dataset.ready = "1";
+}
+load();
+</script>
+</body>
+</html>

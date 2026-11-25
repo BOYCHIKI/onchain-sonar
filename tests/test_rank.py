@@ -44,18 +44,6 @@ class RankTests(unittest.TestCase):
         rank.save_hl(db, [row("0xonly", 0, 0, 1.0)], lambda r: (False, ""))
         self.assertEqual(db.one("SELECT COUNT(*) AS n FROM trader_rank")["n"], 1)
 
-    def test_birdeye_goes_to_solana_and_filters(self):
-        db = self.seed()
-        rank.save_birdeye(db, [{"owner": "SoLWhale", "realized_pnl": 7_000_000.0, "total_value": 900_000.0, "volume_usd": 5e6, "trade_count": 40}], "7d")
-        sol = rank.leaderboard(db, platform="solana", window="7d")
-        self.assertEqual([x["address"] for x in sol["rows"]], ["SoLWhale"])
-        self.assertEqual(sol["rows"][0]["platform_name"], "Solana DEX")
-        self.assertEqual(rank.leaderboard(db, platform="solana", window="all")["rows"], [])          # Birdeye tidak punya PnL sepanjang waktu
-        allp = rank.leaderboard(db, platform="all", window="7d")["rows"]
-        self.assertEqual(allp[0]["address"], "SoLWhale")                                              # lintas platform terurut satu daftar
-        self.assertEqual(sol["counts"], {"hyperliquid": 4, "solana": 1, "solana_kol": 0})
-        self.assertIn("bukan saran finansial", sol["note"].lower())
-
 
 if __name__ == "__main__":
     unittest.main()

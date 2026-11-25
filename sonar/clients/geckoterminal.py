@@ -56,6 +56,13 @@ class GeckoTerminalClient:
         out.sort(key=lambda c: c["t"])
         return out
 
+    def pool_price(self, network, pool):
+        """Harga USD token dasar sebuah POOL (pool yang sama dengan harga awal sinyal). None bila tidak ada.
+        Harga tingkat token (token_info) tidak dipakai untuk hasil sinyal: untuk token BSC/Base ia menunjuk pair lain yang mati, sehingga tampak ambruk 99.9%."""
+        r = self.http.get(f"{BASE}/networks/{network}/pools/{pool}", headers={"Accept": "application/json"})
+        a = (((r.data or {}).get("data") or {}).get("attributes") or {}) if isinstance(r.data, dict) else {}
+        return _f(a.get("base_token_price_usd")) or None
+
     def token_info(self, network, address):
         """Nama/simbol token (untuk melabeli mint Solana di feed). {} bila tidak ditemukan."""
         r = self.http.get(f"{BASE}/networks/{network}/tokens/{address}", headers={"Accept": "application/json"})

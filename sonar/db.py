@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS sol_tokens(
   last_creator_check REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sol_watch(address TEXT PRIMARY KEY, label TEXT DEFAULT '', added_at REAL, last_sig TEXT, initialized INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS evm_watch(address TEXT PRIMARY KEY, chain INTEGER DEFAULT 1, label TEXT DEFAULT '', added_at REAL, last_ts REAL DEFAULT 0, initialized INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS trader_rank(platform TEXT, address TEXT, name TEXT DEFAULT '', pnl_7d REAL, pnl_30d REAL, pnl_all REAL, equity REAL, volume REAL, is_bot INTEGER DEFAULT 0, extra TEXT DEFAULT '{}', updated_at REAL, PRIMARY KEY(platform, address));
+CREATE TABLE IF NOT EXISTS trader_rank(platform TEXT, address TEXT, name TEXT DEFAULT '', pnl_7d REAL, pnl_30d REAL, pnl_all REAL, equity REAL, volume REAL, is_bot INTEGER DEFAULT 0, extra TEXT DEFAULT '{}', updated_at REAL, score REAL, PRIMARY KEY(platform, address));
 CREATE TABLE IF NOT EXISTS alert_log(dedupe_key TEXT PRIMARY KEY, ts REAL);
 CREATE TABLE IF NOT EXISTS focus(address TEXT PRIMARY KEY, kind TEXT, label TEXT DEFAULT '', added_at REAL);
 CREATE TABLE IF NOT EXISTS tg_muted(address TEXT PRIMARY KEY, ts REAL);
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS labels(address TEXT PRIMARY KEY, name TEXT, kind TEXT
 """
 
 
-MIGRATIONS = {"meme_pools": {"image": "TEXT"}, "meme_outcomes": {"kind": "TEXT DEFAULT 'new'"}, "sol_tokens": {"bundle": "TEXT DEFAULT '{}'", "links": "TEXT DEFAULT '{}'", "cluster": "TEXT DEFAULT '[]'",
+MIGRATIONS = {"trader_rank": {"score": "REAL"}, "meme_pools": {"image": "TEXT"}, "meme_outcomes": {"kind": "TEXT DEFAULT 'new'", "pool": "TEXT"}, "sol_tokens": {"bundle": "TEXT DEFAULT '{}'", "links": "TEXT DEFAULT '{}'", "cluster": "TEXT DEFAULT '[]'",
                              "cluster_held_pct": "REAL", "cluster_peak_pct": "REAL"}}
 
 
